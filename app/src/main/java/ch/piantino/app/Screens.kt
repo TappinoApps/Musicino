@@ -1,0 +1,466 @@
+package ch.piantino.app
+
+import android.animation.ObjectAnimator
+import android.app.Activity
+import android.app.Application
+import android.app.Dialog
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.os.Bundle
+import android.text.InputType
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.Switch
+import android.widget.TextView
+import kotlin.math.ceil
+import kotlin.math.max
+import kotlin.random.Random
+
+class PiantinoApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        Store.load(this)
+        Voice.init(this)
+        Engine.init(this)
+    }
+}
+
+/** Lays out children in rows that wrap, centered (or left-aligned with [center] false). */
+class Flow(context: Context, private val gap: Int = context.dp(10), private val center: Boolean = true) : ViewGroup(context) {
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val max = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) 0x3FFFFFFF else MeasureSpec.getSize(widthMeasureSpec)
+        var x = 0
+        var y = 0
+        var rowH = 0
+        var widest = 0
+        for (i in 0 until childCount) {
+            val c = getChildAt(i)
+            if (c.visibility == GONE) continue
+            c.measure(MeasureSpec.makeMeasureSpec(max, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+            if (x > 0 && x + c.measuredWidth > max) {
+                y += rowH + gap; x = 0; rowH = 0
+            }
+            x += c.measuredWidth + gap
+            widest = max(widest, x - gap)
+            rowH = max(rowH, c.measuredHeight)
+        }
+        val w = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.EXACTLY) max else widest
+        setMeasuredDimension(w, y + rowH)
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val w = r - l
+        val rows = ArrayList<MutableList<View>>()
+        var x = 0
+        var row = ArrayList<View>()
+        for (i in 0 until childCount) {
+            val c = getChildAt(i)
+            if (c.visibility == GONE) continue
+            if (x > 0 && x + c.measuredWidth > w) {
+                rows.add(row); row = ArrayList(); x = 0
+            }
+            row.add(c)
+            x += c.measuredWidth + gap
+        }
+        if (row.isNotEmpty()) rows.add(row)
+        var y = 0
+        for (rw in rows) {
+            val total = rw.sumOf { it.measuredWidth } + gap * (rw.size - 1)
+            var cx = if (center) (w - total) / 2 else 0
+            val rowH = rw.maxOf { it.measuredHeight }
+            for (c in rw) {
+                val cy = y + (rowH - c.measuredHeight) / 2
+                c.layout(cx, cy, cx + c.measuredWidth, cy + c.measuredHeight)
+                cx += c.measuredWidth + gap
+            }
+            y += rowH + gap
+        }
+    }
+}
+
+/** Set when the look changes in the parents' area: the rebuilt screen opens the parents' area again. */
+private var reopenParents = false
+
+/** Every screen: the comic page as background, and the pop-up boxes the game shows over it. */
+abstract class Screen : Activity() {
+    private var dialog: Dialog? = null
+    private var builtDark = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Look.update(this)
+        builtDark = Look.dark
+        window.setBackgroundDrawable(Halftone(resources.displayMetrics.density))
+        // Dark icons on the mint page, light ones on the night blue, whatever the phone's mode is.
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = if (Look.dark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+    }
+
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        if (reopenParents) {
+            reopenParents = false
+            parentBox()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // The look was changed in the parents' area while this screen was in the background.
+        Look.update(this)
+        if (Look.dark != builtDark) recreate()
+    }
+
+    override fun onDestroy() {
+        dialog?.dismiss()
+        dialog = null
+        super.onDestroy()
+    }
+
+    val boxOpen get() = dialog?.isShowing == true
+
+    open fun onBoxClosed() {}
+
+    /** Shows a box in the middle of the screen, replacing the one that is open. Tapping beside it closes it. */
+    fun box(build: LinearLayout.() -> Unit) {
+        dialog?.setOnDismissListener(null)
+        dialog?.dismiss()
+        val d = Dialog(this, android.R.style.Theme_Translucent_NoTitleBar)
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            background = comic(Look.card, 26f, 8f)
+            setPadding(dp(22), dp(20), dp(30), dp(30))
+            isClickable = true
+        }
+        card.build()
+        val column = MaxWidth(this, dp(480)).apply { addView(card) }
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            addView(FrameLayout(context).apply {
+                setPadding(dp(16), dp(16), dp(16), dp(16))
+                addView(column, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.CENTER))
+                setOnClickListener { closeBox() }
+            })
+        }
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(0x80190C00.toInt())
+            fitsSystemWindows = true
+            addView(scroll)
+        }
+        d.setContentView(root)
+        d.setOnDismissListener {
+            if (dialog === d) dialog = null
+            onBoxClosed()
+        }
+        dialog = d
+        // The box covers the whole screen and keeps the system bars as the screen below has them.
+        d.window?.apply {
+            setLayout(MATCH, MATCH)
+            addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+            @Suppress("DEPRECATION")
+            run {
+                statusBarColor = Color.TRANSPARENT
+                navigationBarColor = Color.TRANSPARENT
+                decorView.systemUiVisibility = this@Screen.window.decorView.systemUiVisibility or
+                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            }
+        }
+        d.show()
+    }
+
+    fun closeBox() {
+        val d = dialog ?: return
+        dialog = null
+        d.dismiss()
+    }
+
+    // ---------- Building blocks of boxes ----------
+
+    fun LinearLayout.title(value: String) {
+        addView(heading(value, 30f).apply { gravity = Gravity.CENTER }, lp(WRAP, WRAP).apply {
+            topMargin = dp(4); bottomMargin = dp(8); gravity = Gravity.CENTER_HORIZONTAL
+        })
+    }
+
+    fun LinearLayout.para(value: CharSequence, size: Float = 17f, bold: Boolean = false): TextView {
+        val t = text(value, size, if (bold) Look.BOLD else Look.BODY).apply { gravity = Gravity.CENTER }
+        addView(t, lp(MATCH, WRAP).apply { topMargin = dp(6); bottomMargin = dp(6) })
+        return t
+    }
+
+    fun LinearLayout.buttons(vararg views: View) {
+        val row = Flow(context)
+        views.forEach { row.addView(it) }
+        addView(row, lp(MATCH, WRAP).apply { topMargin = dp(16) })
+    }
+
+    fun LinearLayout.art(view: View, size: Int) {
+        addView(view, lp(dp(size), dp(size)).apply { topMargin = dp(6); bottomMargin = dp(6) })
+    }
+
+    // ---------- Shared boxes ----------
+
+    fun albumBox() {
+        box {
+            val n = Store.stickers.size
+            title("Sticker-Album")
+            para(if (n > 0) "Du hast $n Sticker gesammelt." else "Noch leer. Spiel ein Lied, dann klebt Tasto hier deinen ersten Sticker ein.")
+            val slots = max(12, ceil((n + 1) / 12.0).toInt() * 12)
+            val grid = Grid(context, 64, 0, dp(8)).apply { columnsFor = { w -> max(1, (w + dp(8)) / (dp(64) + dp(8))) } }
+            for (i in 0 until slots) grid.addView(stickerView(Store.stickers.getOrNull(i)))
+            addView(grid, lp(MATCH, WRAP).apply { topMargin = dp(12) })
+            buttons(pill("Schliessen", go = true) { closeBox() })
+        }
+    }
+
+    /** A small sum only grown-ups can solve, before the parents' area or unlocking more play. */
+    fun gateBox(then: () -> Unit) {
+        val a = 6 + Random.nextInt(4)
+        val b = 5 + Random.nextInt(5)
+        box {
+            title("Nur für Eltern")
+            para("Bitte rechne: $a × $b")
+            val input = EditText(context).apply {
+                inputType = InputType.TYPE_CLASS_NUMBER
+                textSize = 22f
+                typeface = Look.BOLD
+                setTextColor(Look.ink)
+                gravity = Gravity.CENTER
+                contentDescription = "Ergebnis"
+                background = comic(Look.card, 12f, 0f)
+                setPadding(dp(10), dp(6), dp(10), dp(6))
+                imeOptions = EditorInfo.IME_ACTION_DONE
+            }
+            val wrap = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                addView(input, lp(dp(130), WRAP))
+            }
+            addView(wrap, lp(MATCH, WRAP).apply { topMargin = dp(8) })
+            val check = {
+                if (input.text.toString().trim().toIntOrNull() == a * b) {
+                    (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(input.windowToken, 0)
+                    then()
+                } else {
+                    input.setText("")
+                    ObjectAnimator.ofFloat(wrap, View.TRANSLATION_X, 0f, -dpf(8f), dpf(8f), -dpf(8f), dpf(8f), 0f).setDuration(350).start()
+                }
+            }
+            input.setOnEditorActionListener { _, id, ev ->
+                if (id == EditorInfo.IME_ACTION_DONE || ev?.keyCode == KeyEvent.KEYCODE_ENTER) {
+                    check(); true
+                } else false
+            }
+            buttons(pill("Abbrechen") { closeBox() }, pill("OK", go = true) { check() })
+            input.requestFocus()
+            input.postDelayed({
+                (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(input, 0)
+            }, 200)
+        }
+    }
+
+    private fun LinearLayout.setting(label: String, control: View) {
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(text(label, 17f, Look.BOLD), lp(0, WRAP, 1f))
+            addView(control)
+        }
+        addView(row, lp(MATCH, WRAP).apply { topMargin = dp(8) })
+    }
+
+    private fun LinearLayout.switch(label: String, on: Boolean, changed: (Boolean) -> Unit) {
+        @Suppress("UseSwitchCompatOrMaterialCode")
+        val s = Switch(context).apply {
+            isChecked = on
+            contentDescription = label
+            setOnCheckedChangeListener { _, v -> changed(v) }
+        }
+        setting(label, s)
+    }
+
+    /** A row of choices; the chosen one is filled. */
+    private fun LinearLayout.choice(label: String, options: List<Pair<String, String>>, current: String, picked: (String) -> Unit) {
+        addView(text(label, 17f, Look.BOLD), lp(MATCH, WRAP).apply { topMargin = dp(10) })
+        val flow = Flow(context, dp(8), center = false)
+        val views = ArrayList<TextView>()
+        fun mark(v: String) = options.forEachIndexed { i, (value, _) ->
+            val on = value == v
+            views[i].setTextColor(if (on) Look.bg else Look.ink)
+            (views[i].tag as ComicBox).fill = if (on) Look.ink else Look.card
+            views[i].invalidate()
+            views[i].background.invalidateSelf()
+        }
+        for ((value, text) in options) {
+            val box = comic(Look.card, 999f, 3f)
+            val t = text(text, 15f, Look.BOLD).apply {
+                gravity = Gravity.CENTER
+                minHeight = dp(42)
+                setPadding(dp(14), dp(4), dp(17), dp(7))
+                tag = box
+                background = ripple(box, 999f)
+                setOnClickListener {
+                    picked(value)
+                    mark(value)
+                }
+            }
+            views.add(t)
+            flow.addView(t)
+        }
+        mark(current)
+        addView(flow, lp(MATCH, WRAP).apply { topMargin = dp(6) })
+    }
+
+    private fun LinearLayout.section(value: String) {
+        addView(heading(value, 21f), lp(MATCH, WRAP).apply { topMargin = dp(16) })
+    }
+
+    private fun LinearLayout.note(value: String): TextView {
+        val t = text(value, 15f).apply { alpha = 0.8f }
+        addView(t, lp(MATCH, WRAP).apply { topMargin = dp(6) })
+        return t
+    }
+
+    private fun confirmButton(label: String, action: () -> Unit): TextView {
+        var sure = false
+        lateinit var b: TextView
+        b = pill(label) {
+            if (sure) {
+                action()
+                Store.save()
+                b.text = "Erledigt"
+                b.enabledLook(false)
+            } else {
+                sure = true
+                b.text = "Wirklich? Nochmals tippen"
+            }
+        }
+        return b
+    }
+
+    fun parentBox() {
+        box {
+            gravity = Gravity.START
+            title("Elternbereich")
+            section("Stimme")
+            switch("Vorlesen", Store.voice) { Store.voice = it; Store.save() }
+            choice("Sprechtempo", listOf("0.85" to "Ruhig", "0.95" to "Normal", "1.05" to "Flott"),
+                when {
+                    Store.rate < 0.9f -> "0.85"
+                    Store.rate < 1f -> "0.95"
+                    else -> "1.05"
+                }) { Store.rate = it.toFloat(); Store.save() }
+            val status = note("Sprachausgabe von Android: wird geprüft …")
+            Voice.germanStatus { status.text = it }
+            val testRow = Flow(context, dp(10), center = false)
+            testRow.addView(pill("Probe hören") { Voice.speak(listOf(Line(HELLO)), force = true) })
+            testRow.addView(pill("Deutsche Stimme installieren") { Voice.installVoice(context) })
+            addView(testRow, lp(MATCH, WRAP).apply { topMargin = dp(10) })
+
+            section("Klavier")
+            choice("Namen der Töne", listOf("de" to "C D E … H", "en" to "C D E … B", "do" to "Do Re Mi", "off" to "Keine"), Store.names) { Store.names = it; Store.save() }
+            switch("Bunte Tasten", Store.colors) { Store.colors = it; Store.save() }
+            note("Jeder Ton hat seine Farbe: C ist rot, D orange, E gelb. Die Farben helfen Kindern, die noch nicht lesen.")
+            choice("Instrumente in einer Fremdsprache", listOf("" to "Aus", "fr" to "Französisch", "en" to "Englisch"), Store.learn) { Store.learn = it; Store.save() }
+            note("Tasto sagt beim Wählen auch, wie das Instrument auf Französisch oder Englisch heisst.")
+
+            section("Aussehen")
+            choice("Farben", listOf("" to "Wie das Handy", "light" to "Hell", "dark" to "Dunkel"), Store.theme) {
+                Store.theme = it
+                Store.save()
+                Look.update(context)
+                if (Look.dark != builtDark) {
+                    reopenParents = true
+                    recreate()
+                }
+            }
+
+            section("Spielzeit")
+            choice("Minuten pro Tag", listOf("0" to "Unbegrenzt", "15" to "15", "30" to "30", "60" to "60"), Store.limit.toString()) { Store.limit = it.toInt(); Store.save() }
+            val n = Store.minutesToday
+            addView(text("Heute gespielt: $n ${if (n == 1) "Minute" else "Minuten"}", 17f, Look.BOLD), lp(MATCH, WRAP).apply { topMargin = dp(10) })
+
+            section("Daten")
+            val data = Flow(context, dp(10), center = false)
+            data.addView(confirmButton("Sticker-Album leeren") { Store.stickers.clear() })
+            data.addView(confirmButton("Sterne löschen") { Store.stars.clear() })
+            addView(data, lp(MATCH, WRAP).apply { topMargin = dp(10) })
+            buttons(pill("Fertig", go = true) { closeBox() })
+        }
+    }
+
+    /** The playing time is used up: Tasto sleeps. Parents can unlock more for today. */
+    fun pauseBox(onMenu: () -> Unit) {
+        box {
+            art(tastoView(sleepy = true), 150)
+            title("Tasto macht Pause")
+            para("Für heute ist genug Musik gespielt. Morgen geht es weiter!")
+            buttons(
+                pill("Eltern: freischalten") { gateBox { Store.unlockToday(); closeBox() } },
+                pill("Zum Menü", go = true) { closeBox(); onMenu() },
+            )
+        }
+        Voice.speak("Ich bin müde. Morgen spielen wir weiter!")
+    }
+
+    /** Opens a playing screen, unless the playing time is used up. */
+    fun play(intent: Intent) {
+        if (Store.limitReached) {
+            pauseBox {}
+            return
+        }
+        startActivity(intent)
+    }
+
+    companion object {
+        const val HELLO = "Hallo, ich bin Tasto, der Pinguin am Klavier. Komm, wir machen Musik!"
+    }
+}
+
+/** A vertical column that never gets wider than [maxWidth], so tablets keep a compact layout. */
+class MaxWidth(context: Context, private val maxWidth: Int) : LinearLayout(context) {
+    init {
+        orientation = VERTICAL
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        val spec = if (width > maxWidth) MeasureSpec.makeMeasureSpec(maxWidth, MeasureSpec.EXACTLY) else widthMeasureSpec
+        super.onMeasure(spec, heightMeasureSpec)
+    }
+}
+
+/** A colored card of the menu with a title and an optional "Los!" badge. */
+fun Context.card(content: View, label: String, badge: String?, onClick: () -> Unit): LinearLayout =
+    LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        background = ripple(comic(Look.card, 22f, 4f), 22f)
+        setPadding(dp(8), dp(8), dp(12), dp(14))
+        addView(content, lp(MATCH, WRAP))
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(6), dp(2), 0)
+            addView(heading(label, 20f), lp(0, WRAP, 1f))
+            if (badge != null && resources.configuration.screenWidthDp >= 600) {
+                addView(text(badge, 15f, Look.BOLD, Color.WHITE).apply {
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        setColor(Look.MARK); cornerRadius = dpf(999f)
+                    }
+                    setPadding(dp(12), dp(2), dp(12), dp(4))
+                })
+            }
+        }
+        addView(row, lp(MATCH, WRAP))
+        setOnClickListener { onClick() }
+    }
