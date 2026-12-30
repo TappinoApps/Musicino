@@ -34,7 +34,7 @@ jobs:
           SDK=$ANDROID_HOME/cmdline-tools/latest/bin
           img="system-images;android-34;google_apis;x86_64"
           (yes || true) | $SDK/sdkmanager --install emulator platform-tools "$img" > /dev/null
-          echo no | $SDK/avdmanager create avd -n t -k "$img" -d pixel_6
+          echo no | $SDK/avdmanager create avd -n t -k "$img" -d pixel_2 # ohne Kamera-Aussparung
           nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > emu.log 2>&1 &
 
       - name: Bauen
