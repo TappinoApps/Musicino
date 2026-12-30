@@ -1,4 +1,4 @@
-# Piantino
+# Musicino
 
 Klavier-App für Kinder und Eltern auf Android: frei spielen, Lieder lernen und mit Musik-Spielen das Gehör üben. Tasto, der Pinguin am Klavier, begleitet durch die App.
 
@@ -37,7 +37,7 @@ Die Tests prüfen, dass alle Instrumente richtig gestimmt sind, Schleifen nicht 
 
 ## Aufbau
 
-Alles liegt in `app/src/main/java/ch/piantino/app/`.
+Alles liegt in `app/src/main/java/ch/musicino/app/`.
 
 | Datei | Inhalt |
 | --- | --- |

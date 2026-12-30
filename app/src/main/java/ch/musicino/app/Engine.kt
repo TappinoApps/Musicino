@@ -1,4 +1,4 @@
-package ch.piantino.app
+package ch.musicino.app
 
 import android.content.Context
 import android.media.AudioAttributes
@@ -49,7 +49,7 @@ object Engine {
         thread = null
     }
 
-    private class Playing : Thread("piantino-audio") {
+    private class Playing : Thread("musicino-audio") {
         @Volatile
         var running = true
 

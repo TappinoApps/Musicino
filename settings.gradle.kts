@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "piantino"
+rootProject.name = "musicino"
 include(":app")

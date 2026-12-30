@@ -1,4 +1,4 @@
-package ch.piantino.app
+package ch.musicino.app
 
 import android.content.Context
 import android.content.Intent
@@ -64,7 +64,7 @@ object Voice {
                 if (line.lang != "de") continue
                 error = "Auf diesem Gerät fehlt die deutsche Stimme."
             }
-            t.speak(line.text, TextToSpeech.QUEUE_ADD, null, "piantino-$token-$i")
+            t.speak(line.text, TextToSpeech.QUEUE_ADD, null, "musicino-$token-$i")
         }
     }
 

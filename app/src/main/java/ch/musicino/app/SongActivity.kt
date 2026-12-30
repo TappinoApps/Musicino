@@ -1,4 +1,4 @@
-package ch.piantino.app
+package ch.musicino.app
 
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle

@@ -1,4 +1,4 @@
-package ch.piantino.app
+package ch.musicino.app
 
 import android.animation.ObjectAnimator
 import android.app.Activity
@@ -25,7 +25,7 @@ import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.random.Random
 
-class PiantinoApp : Application() {
+class MusicinoApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Store.load(this)

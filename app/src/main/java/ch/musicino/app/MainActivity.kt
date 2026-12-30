@@ -1,4 +1,4 @@
-package ch.piantino.app
+package ch.musicino.app
 
 import android.content.Context
 import android.content.Intent
@@ -91,7 +91,7 @@ class MainActivity : Screen() {
             setOnClickListener { Voice.speak(HELLO) }
         }, lp(size, size).apply { rightMargin = dp(if (narrow) 10 else 24) })
         val right = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        right.addView(ComicTitle(this, "Piantino", if (narrow) 46f else 68f))
+        right.addView(ComicTitle(this, "Musicino", if (narrow) 46f else 68f))
         if (!narrow) right.addView(Bubble(this).apply {
             text = HELLO
             typeface = Look.BODY

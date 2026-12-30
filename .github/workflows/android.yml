@@ -25,19 +25,19 @@ jobs:
           ./gradlew testDebugUnitTest assembleDebug --no-daemon
 
       - name: APK umbenennen
-        run: cp app/build/outputs/apk/debug/app-debug.apk Piantino.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk Musicino.apk
 
       - name: APK als Download anhängen
         uses: actions/upload-artifact@v4
         with:
-          name: Piantino-APK
-          path: Piantino.apk
+          name: Musicino-APK
+          path: Musicino.apk
 
       - name: Test-Version veröffentlichen
         uses: softprops/action-gh-release@v2
         with:
           tag_name: test-${{ github.run_number }}
-          name: Piantino Test ${{ github.run_number }}
+          name: Musicino Test ${{ github.run_number }}
           prerelease: true
           body: Test-Version zum Installieren auf dem Android-Handy (Android 10 oder neuer; Debug-Build, nicht für den Play Store).
-          files: Piantino.apk
+          files: Musicino.apk

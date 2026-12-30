@@ -2,7 +2,7 @@
     <color name="background">#7CDDBB</color>
     <color name="icon_background">#7CDDBB</color>
 
-    <style name="Theme.Piantino" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.Musicino" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>

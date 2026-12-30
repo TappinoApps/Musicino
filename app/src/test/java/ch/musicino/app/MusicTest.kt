@@ -1,4 +1,4 @@
-package ch.piantino.app
+package ch.musicino.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -156,7 +156,7 @@ class MusicTest {
     /** `-Pwav=folder` writes a scale of every instrument, to listen to. */
     @Test
     fun writeWavs() {
-        val dir = System.getProperty("piantino.wav").orEmpty().ifEmpty { return }
+        val dir = System.getProperty("musicino.wav").orEmpty().ifEmpty { return }
         for (key in Instruments.KEYS) {
             val m = Mixer(rate)
             val scale = listOf(60, 62, 64, 65, 67, 69, 71, 72)

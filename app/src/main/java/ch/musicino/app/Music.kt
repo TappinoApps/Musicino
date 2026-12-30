@@ -1,4 +1,4 @@
-package ch.piantino.app
+package ch.musicino.app
 
 import kotlin.math.abs
 import kotlin.math.max

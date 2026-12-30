@@ -1,4 +1,4 @@
-package ch.piantino.app
+package ch.musicino.app
 
 import android.content.Context
 import org.json.JSONArray
@@ -23,7 +23,7 @@ class Tap(val at: Long, val midi: Int, val down: Boolean)
 
 /** Everything the app remembers between visits, kept as JSON in the app's preferences. */
 object Store {
-    private const val PREFS = "piantino"
+    private const val PREFS = "musicino"
     private const val KEY = "state"
     private lateinit var appContext: Context
 

@@ -1,4 +1,4 @@
-package ch.piantino.app
+package ch.musicino.app
 
 /** An instrument: its name, what Tasto tells about it, and its name in French and English. */
 class Instrument(val key: String, val name: String, val article: String, val fact: String, val fr: String, val en: String, val hue: Double)

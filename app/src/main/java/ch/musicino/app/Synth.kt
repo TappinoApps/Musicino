@@ -1,4 +1,4 @@
-package ch.piantino.app
+package ch.musicino.app
 
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.math.PI
