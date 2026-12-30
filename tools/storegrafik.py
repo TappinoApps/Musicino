@@ -46,7 +46,6 @@ def feature():
 @font-face{{font-family:T;src:url({url("app/src/main/assets/fonts/Baloo2-Variable.ttf")});font-weight:400 800}}
 body{{position:relative;background:{MINT} radial-gradient(circle,#69c9a7 2.1px,transparent 2.6px) 0 0/20px 20px}}
 body>*{{position:absolute}}
-h1{{font:400 132px/1 B;left:44px;top:34px;color:{MARK};letter-spacing:2px;-webkit-text-stroke:14px {INK};paint-order:stroke fill;stroke-linejoin:round;filter:drop-shadow(8px 8px 0 {INK})}}
 .card{{width:470px;border:5px solid {INK};border-radius:22px;box-shadow:9px 9px 0 {INK}}}
 .say{{left:262px;top:262px;width:190px;padding:14px 8px 12px;text-align:center;font:700 28px/1.1 T;color:{INK};background:#fff;border:4px solid {INK};border-radius:26px;box-shadow:7px 7px 0 {INK}}}
 .say:before,.say:after{{content:"";position:absolute;border:solid transparent;border-width:13px 24px 13px 0;border-right-color:{INK};left:-26px;top:38px}}
@@ -54,7 +53,8 @@ h1{{font:400 132px/1 B;left:44px;top:34px;color:{MARK};letter-spacing:2px;-webki
 </style>
 <img class="card" style="left:520px;top:26px;transform:rotate(4deg)" src="{url("docs/store/tablet-1-feuerwerk.png")}">
 <img class="card" style="left:496px;top:204px;transform:rotate(-4deg)" src="{url("docs/store/tablet-3-tanz.png")}">
-<h1>Musicino</h1>
+<svg style="left:0;top:0;overflow:visible;filter:drop-shadow(8px 8px 0 {INK})" width="520" height="190"><text x="44" y="146" font-family="B" font-size="132"
+ letter-spacing="2" fill="{MARK}" stroke="{INK}" stroke-width="14" stroke-linejoin="round" paint-order="stroke">Musicino</text></svg>
 <svg style="left:14px;top:206px" width="250" height="282" viewBox="8 4 106 116">{launcher()}</svg>
 <div class="say">Komm, wir machen Musik!</div>""", 1024, 500, "docs/store/feature-graphic.png")
 
