@@ -59,3 +59,5 @@ Ein neues Lied ist ein Eintrag in `Songs` in `Music.kt`: Noten wie `G:2` (Ton un
 ## Google Play
 
 Für ein signiertes App-Bundle `keystore.properties` aus `keystore.properties.example` ausfüllen und `./gradlew bundleRelease` starten. Für jeden Upload `versionCode` in `app/build.gradle.kts` erhöhen.
+
+Texte, Symbol, Vorstellungsgrafik und Screenshots liegen in `docs/store`. Der Workflow «Store-Bilder» (`tools/storebilder.py`) macht die Screenshots aus dem Release-Build, `tools/storegrafik.py` Symbol und Grafik.
