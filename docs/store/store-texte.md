@@ -17,7 +17,7 @@ Tasto, der Pinguin am Klavier, macht Musik mit deinem Kind: frei drauflosspielen
 DAS STECKT DRIN
 • Freies Spiel mit 12 Instrumenten: Klavier, Spieldose, Xylofon, Gitarre, Geige, Flöte, Trompete, Akkordeon, Orgel, Weltraum, Katzenchor und Trommeln
 • 6 Bilder, die zur Musik tanzen: Blasen, Feuerwerk, Klangwelle, Blumen, Pinguin-Tanz und Notenblatt
-• 14 Lieder mit Text zum Mitsingen, von «Alle meine Entchen» und «Bruder Jakob» bis «Für Elise»
+• 19 Lieder mit Text zum Mitsingen, von «Alle meine Entchen» und «Bruder Jakob» bis «Für Elise»
 • 4 Musik-Spiele: Finde die Taste, Echo-Spiel, Hoch oder tief? und Noten lesen
 • Aufnehmen und wieder abspielen
 • Sterne und ein Sticker-Album zum Füllen
@@ -45,7 +45,7 @@ Bereit? Tasto sitzt schon am Klavier!
 
 ## Versionshinweise (höchstens 500 Zeichen)
 
-Die erste Version von Musicino: freies Spiel mit 12 Instrumenten, 14 Lieder zum Lernen und 4 Musik-Spiele. Viel Spass mit Tasto!
+Die erste Version von Musicino: freies Spiel mit 12 Instrumenten, 19 Lieder zum Lernen und 4 Musik-Spiele. Viel Spass mit Tasto!
 
 ## Angaben in der Play Console
 

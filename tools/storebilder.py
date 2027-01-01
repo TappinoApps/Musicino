@@ -81,18 +81,31 @@ def scroll_to(text, top):
     """Scrolls the menu until the heading [text] is [top] pixels below the upper edge."""
     height = 1920 if PHONE else 1080
     x = 540 if PHONE else 960
-    for _ in range(10):
-        y = next((b[1] for t, b in nodes() if t == text), None)
-        step = height // 2 if y is None else min(y - top, height // 2)
+    way, seen, last = 1, False, None
+    for _ in range(20):
+        found = nodes()
+        if not found:
+            continue
+        y = next((b[1] for t, b in found if t == text), None)
+        if y is None:
+            # Jumped over the heading, or at the end of the list: search the other way.
+            if seen or found == last:
+                way = -way
+            step = way * height // 2
+        else:
+            step = max(-height // 2, min(y - top, height // 2))
+            way = 1 if step > 0 else -1
+        seen, last = y is not None, found
         if y is not None and abs(step) < 12:
             return
-        begin = height * 3 // 4
+        begin = height * 3 // 4 if step > 0 else height // 4
         # Held at the end, so that the list doesn't go on rolling. The first pixels only start the scrolling.
         slop = int(8 * DP) if step > 0 else -int(8 * DP)
         end = begin - step - slop
         sh(f"input motionevent DOWN {x} {begin}; input motionevent MOVE {x} {(begin + end) // 2}; input motionevent MOVE {x} {end}; "
            f"sleep 0.4; input motionevent MOVE {x} {end}; input motionevent UP {x} {end}")
         time.sleep(1)
+    sys.exit(f"{text} nicht gefunden")
 
 
 def tidy():

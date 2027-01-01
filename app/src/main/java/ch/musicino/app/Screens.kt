@@ -240,7 +240,8 @@ abstract class Screen : Activity() {
                 contentDescription = "Ergebnis"
                 background = comic(Look.card, 12f, 0f)
                 setPadding(dp(10), dp(6), dp(10), dp(6))
-                imeOptions = EditorInfo.IME_ACTION_DONE
+                // Sideways, the keyboard would fill the whole screen and hide the sum.
+                imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI or EditorInfo.IME_FLAG_NO_FULLSCREEN
             }
             val wrap = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
