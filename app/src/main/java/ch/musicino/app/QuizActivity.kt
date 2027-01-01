@@ -10,13 +10,21 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 
 /** A music game for learning: its key, name and what it is about. */
-class Quiz(val key: String, val name: String, val sub: String, val intro: String)
+class Quiz(val key: String, private val names: Text, private val subs: Text, private val intros: Text) {
+    val name get() = names.toString()
+    val sub get() = subs.toString()
+    val intro get() = intros.toString()
+}
 
 val QUIZZES = listOf(
-    Quiz("find", "Finde die Taste", "Töne kennenlernen", "Ich sage einen Ton, du suchst die Taste."),
-    Quiz("echo", "Echo-Spiel", "Melodien merken", "Hör gut zu und spiel mir nach!"),
-    Quiz("high", "Hoch oder tief?", "Gut hinhören", "Geht der zweite Ton hinauf oder hinunter?"),
-    Quiz("read", "Noten lesen", "Vom Blatt spielen", "Welche Taste gehört zu dieser Note?"),
+    Quiz("find", Text("Finde die Taste", "Ache a tecla"), Text("Töne kennenlernen", "Conhecer as notas"),
+        Text("Ich sage einen Ton, du suchst die Taste.", "Eu digo uma nota e você procura a tecla.")),
+    Quiz("echo", Text("Echo-Spiel", "Jogo do eco"), Text("Melodien merken", "Lembrar melodias"),
+        Text("Hör gut zu und spiel mir nach!", "Escute bem e toque igual a mim!")),
+    Quiz("high", Text("Hoch oder tief?", "Agudo ou grave?"), Text("Gut hinhören", "Escutar com atenção"),
+        Text("Geht der zweite Ton hinauf oder hinunter?", "A segunda nota sobe ou desce?")),
+    Quiz("read", Text("Noten lesen", "Ler notas"), Text("Vom Blatt spielen", "Tocar com a partitura"),
+        Text("Welche Taste gehört zu dieser Note?", "Qual tecla é desta nota?")),
 )
 
 /** The four music games. Each has a few rounds; mistakes only cost stars. */
@@ -63,7 +71,7 @@ class QuizActivity : PianoScreen() {
         bar.addView(heading(quiz.name, if (small) 21f else 26f), lp(0, WRAP, 1f).apply { leftMargin = dp(12) })
         dots = Dots(this, rounds)
         bar.addView(dots, lp(dp(rounds * 22), dp(24)))
-        bar.addView(IconButton(this, "Nochmals hören", Icons.again).apply { setOnClickListener { if (!busy) ask() } }, lp(WRAP, WRAP).apply { leftMargin = dp(14) })
+        bar.addView(IconButton(this, tr("Nochmals hören", "Ouvir de novo"), Icons.again).apply { setOnClickListener { if (!busy) ask() } }, lp(WRAP, WRAP).apply { leftMargin = dp(14) })
 
         tasto = tastoView()
         bubble = Bubble(this).apply { textSize = if (small) 18f else 23f }
@@ -79,7 +87,7 @@ class QuizActivity : PianoScreen() {
             "find", "read" -> content.addView(card, FrameLayout.LayoutParams(MATCH, MATCH))
             "high" -> {
                 val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-                for (up in listOf(true, false)) col.addView(pill(if (up) "▲  Hinauf" else "▼  Hinunter", go = up, size = if (small) 20f else 26f) { answer(up) },
+                for (up in listOf(true, false)) col.addView(pill(if (up) tr("▲  Hinauf", "▲  Subiu") else tr("▼  Hinunter", "▼  Desceu"), go = up, size = if (small) 20f else 26f) { answer(up) },
                     lp(MATCH, 0, 1f).apply { topMargin = dp(4); bottomMargin = dp(4) })
                 content.addView(col, FrameLayout.LayoutParams(MATCH, MATCH))
             }
@@ -117,10 +125,10 @@ class QuizActivity : PianoScreen() {
 
     private fun say(value: String, aloud: Boolean = true) {
         bubble.text = value
-        if (aloud) Voice.speak(value.replace("♯", " Kreuz").replace("♭", " B"))
+        if (aloud) Voice.speak(value.replace("♯", tr(" Kreuz", " sustenido")).replace("♭", tr(" B", " bemol")))
     }
 
-    private fun name(midi: Int) = NoteNames.of(midi, if (Store.names == "off") "de" else Store.names)
+    private fun name(midi: Int) = NoteNames.of(midi, if (Store.names == "off") tr("de", "do") else Store.noteNames)
 
     private fun hop() = tasto.animate().translationY(-dpf(22f)).setDuration(140).withEndAction { tasto.animate().translationY(0f).setDuration(200).start() }.start()
 
@@ -159,20 +167,20 @@ class QuizActivity : PianoScreen() {
             "find" -> {
                 busy = false
                 card.show(target, name(target), false)
-                say("Wo ist das ${name(target)}?")
+                say(tr("Wo ist das ${name(target)}?", "Onde está o ${name(target)}?"))
             }
             "read" -> {
                 busy = false
                 card.show(target, null, mini)
-                say("Welche Note ist das? Spiel sie!", aloud = round == 1)
+                say(tr("Welche Note ist das? Spiel sie!", "Que nota é esta? Toque!"), aloud = round == 1)
             }
             "echo" -> {
-                say("Hör zu …", aloud = false)
-                perform(melody) { say("Jetzt du!") }
+                say(tr("Hör zu …", "Escute…"), aloud = false)
+                perform(melody) { say(tr("Jetzt du!", "Agora você!")) }
             }
             "high" -> {
-                say("Hör zu …", aloud = false)
-                perform(listOf(target, second), show = false) { say("Ging es hinauf oder hinunter?", aloud = round <= 2) }
+                say(tr("Hör zu …", "Escute…"), aloud = false)
+                perform(listOf(target, second), show = false) { say(tr("Ging es hinauf oder hinunter?", "Subiu ou desceu?"), aloud = round <= 2) }
             }
         }
     }
@@ -213,14 +221,14 @@ class QuizActivity : PianoScreen() {
                 val right = if (quiz.key == "find") Math.floorMod(midi - target, 12) == 0 else midi == target
                 if (right) {
                     card.show(if (quiz.key == "find") midi else target, name(target), true)
-                    solved("Richtig! Das ist ein ${name(midi)}.")
-                } else slip("Das war ein ${name(midi)}. Versuch es nochmals!", target)
+                    solved(tr("Richtig! Das ist ein ${name(midi)}.", "Certo! Este é o ${name(midi)}."))
+                } else slip(tr("Das war ein ${name(midi)}. Versuch es nochmals!", "Esse foi o ${name(midi)}. Tente de novo!"), target)
             }
             "echo" -> if (midi == melody[step]) {
                 step++
-                if (step == melody.size) solved(listOf("Genau!", "Super Ohren!", "Perfekt!").random())
+                if (step == melody.size) solved(listOf(tr("Genau!", "Isso mesmo!"), tr("Super Ohren!", "Que ouvido bom!"), tr("Perfekt!", "Perfeito!")).random())
             } else {
-                slip("Fast! Hör nochmals zu.", null)
+                slip(tr("Fast! Hör nochmals zu.", "Quase! Escute de novo."), null)
                 busy = true
                 later(1500) { ask() }
             }
@@ -233,9 +241,9 @@ class QuizActivity : PianoScreen() {
             // Now the keys show what was heard.
             piano.light(target, true)
             piano.light(second, true)
-            solved(if (up) "Ja, es ging hinauf!" else "Ja, es ging hinunter!")
+            solved(if (up) tr("Ja, es ging hinauf!", "Isso, ela subiu!") else tr("Ja, es ging hinunter!", "Isso, ela desceu!"))
         } else {
-            slip("Hör nochmals genau hin!", null)
+            slip(tr("Hör nochmals genau hin!", "Escute de novo com atenção!"), null)
             busy = true
             later(1300) { ask() }
         }
@@ -266,9 +274,9 @@ class QuizActivity : PianoScreen() {
         piano.letGo()
         val won = if (mistakes <= 1) 3 else if (mistakes <= 5) 2 else 1
         winBox("quiz_${quiz.key}", won, when (mistakes) {
-            0 -> "Alles richtig, ganz ohne Fehler!"
-            1 -> "Nur ein einziger Fehler."
-            else -> "Alle $rounds Runden geschafft."
+            0 -> tr("Alles richtig, ganz ohne Fehler!", "Tudo certo, sem nenhum erro!")
+            1 -> tr("Nur ein einziger Fehler.", "Só um errinho.")
+            else -> tr("Alle $rounds Runden geschafft.", "Você completou as $rounds rodadas.")
         }, null) {
             round = 0
             mistakes = 0

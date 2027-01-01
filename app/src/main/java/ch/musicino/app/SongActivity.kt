@@ -15,7 +15,7 @@ class SongActivity : PianoScreen() {
     private lateinit var speedPill: TextView
     private lateinit var instrumentButton: IconButton
     private val wayButtons = ArrayList<TextView>()
-    private var song = Songs.ALL[0]
+    private var song = Songs.list[0]
     private var way = Way.WAIT
     private lateinit var run: SongRun
     private var ended = false
@@ -61,7 +61,7 @@ class SongActivity : PianoScreen() {
             begin()
         }.apply { minHeight = dp(44); setPadding(dp(13), dp(4), dp(16), dp(7)) }
         bar.addView(speedPill, lp(WRAP, WRAP).apply { leftMargin = gap })
-        instrumentButton = IconButton(this, "Instrument wählen") {
+        instrumentButton = IconButton(this, tr("Instrument wählen", "Escolher o instrumento")) {
             canvas.save(); canvas.scale(0.3f, 0.3f); canvas.translate(-10f, -10f)
             instrument(this@SongActivity.instrument)
             canvas.restore()
@@ -129,7 +129,7 @@ class SongActivity : PianoScreen() {
             b.setTextColor(if (on) Look.bg else Look.ink)
             b.background = if (on) GradientDrawable().apply { setColor(Look.ink); cornerRadius = dpf(999f) } else null
         }
-        speedPill.text = (SPEEDS.firstOrNull { it.first == Store.speed } ?: SPEEDS[1]).second
+        speedPill.text = (SPEEDS.firstOrNull { it.first == Store.speed } ?: SPEEDS[1]).second.toString()
         val age = Store.ageLevel
         // The grown-ups' keyboard begins lower than any song: middle C is enough here.
         useKeyboard(Keyboard.covering(song.lowest, song.highest, minOf(age.whites, 15)))
@@ -185,14 +185,14 @@ class SongActivity : PianoScreen() {
             if (way == Way.LISTEN) {
                 way = Way.WAIT
                 begin()
-                Voice.speak("Das war: ${song.title}. Jetzt bist du dran!")
+                Voice.speak(tr("Das war: ${song.title}. Jetzt bist du dran!", "Essa foi: ${song.title}. Agora é a sua vez!"))
                 return@post
             }
             piano.letGo()
-            val next = Songs.ALL.getOrNull(Songs.ALL.indexOf(song) + 1)
-            val message = if (way == Way.BEAT) "${run.hits} von ${song.notes.size} Tönen im Takt getroffen."
-            else "Du hast «${song.title}» gespielt."
-            winBox("song_${song.key}", run.stars, message, if (next == null) null else "Nächstes Lied" to {
+            val next = Songs.list.getOrNull(Songs.list.indexOf(song) + 1)
+            val message = if (way == Way.BEAT) tr("${run.hits} von ${song.notes.size} Tönen im Takt getroffen.", "Você acertou ${run.hits} de ${song.notes.size} notas no ritmo.")
+            else tr("Du hast «${song.title}» gespielt.", "Você tocou “${song.title}”.")
+            winBox("song_${song.key}", run.stars, message, if (next == null) null else tr("Nächstes Lied", "Próxima música") to {
                 song = next
                 begin()
             }) { begin() }
@@ -202,6 +202,6 @@ class SongActivity : PianoScreen() {
     companion object {
         const val SONG = "song"
         const val WAY = "way"
-        private val SPEEDS = listOf(0.7f to "Langsam", 1f to "Normal", 1.3f to "Schnell")
+        private val SPEEDS = listOf(0.7f to Text("Langsam", "Devagar"), 1f to Text("Normal", "Normal"), 1.3f to Text("Schnell", "Rápido"))
     }
 }

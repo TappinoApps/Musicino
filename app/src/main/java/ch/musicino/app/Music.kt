@@ -10,15 +10,17 @@ val WHITES = intArrayOf(0, 2, 4, 5, 7, 9, 11)
 
 fun isBlack(midi: Int) = Math.floorMod(midi, 12) !in WHITES
 
-/** What the notes are called: "de" (C D E F G A H), "en" (… B), "do" (Do Re Mi …) or "off". */
+/** What the notes are called: "de" (C D E F G A H), "en" (… B), "do" (Do Re Mi …, in Portuguese with accents) or "off". */
 object NoteNames {
     private val DE = listOf("C", "Cis", "D", "Dis", "E", "F", "Fis", "G", "Gis", "A", "B", "H")
     private val EN = listOf("C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B♭", "B")
     private val DO = listOf("Do", "Do♯", "Re", "Re♯", "Mi", "Fa", "Fa♯", "Sol", "Sol♯", "La", "Si♭", "Si")
 
+    private val DO_PT = listOf("Dó", "Dó♯", "Ré", "Ré♯", "Mi", "Fá", "Fá♯", "Sol", "Sol♯", "Lá", "Si♭", "Si")
+
     fun of(midi: Int, style: String): String = when (style) {
         "en" -> EN
-        "do" -> DO
+        "do" -> if (Lang.pt) DO_PT else DO
         else -> DE
     }[Math.floorMod(midi, 12)]
 }
@@ -69,7 +71,7 @@ class Note(val midi: Int, val start: Double, val length: Double, var syllable: S
 /**
  * A song. [score] is written as note names with a length in beats ("G:2", one beat when left out), "'" for the
  * octave above and "," for the one below, "-" for a rest and "|" between bars.
- * [lyrics] has a syllable for every note, "_" where a syllable goes on, and "/" where a new line begins.
+ * [lyrics] has a syllable for every note, "_" where a syllable goes on, "~" between two words sung on one note, and "/" where a new line begins.
  */
 class Song(val key: String, val title: String, val level: Int, val bpm: Int, val beats: Double, val hue: Double, val score: String, val lyrics: String = "") {
     val notes: List<Note> = ArrayList<Note>().also { list ->
@@ -97,7 +99,7 @@ class Song(val key: String, val title: String, val level: Int, val bpm: Int, val
         var line = 0
         for (s in lyrics.split(Regex("\\s+")).filter { it.isNotEmpty() }) {
             if (s == "/") line++ else {
-                list.getOrNull(i)?.let { it.syllable = if (s == "_") "" else s; it.line = line }
+                list.getOrNull(i)?.let { it.syllable = if (s == "_") "" else s.replace('~', ' '); it.line = line }
                 i++
             }
         }
@@ -108,6 +110,9 @@ class Song(val key: String, val title: String, val level: Int, val bpm: Int, val
     val pickup = score.substringBefore("|").trim().split(Regex("\\s+")).sumOf { it.substringAfter(":", "1").toDouble() }.let { if (it < beats) it else 0.0 }
     val lowest = notes.minOf { it.midi }
     val highest = notes.maxOf { it.midi }
+
+    /** The same tune with another title and other words. */
+    fun with(title: String, lyrics: String = this.lyrics) = Song(key, title, level, bpm, beats, hue, score, lyrics)
 
     companion object {
         private val TOKEN = Regex("(?:([A-G])([#b]?)([',]?)|-)(?::([0-9.]+))?")
@@ -123,7 +128,12 @@ object Songs {
     private const val TWINKLE = "C C G G | A A G:2 | F F E E | D D C:2 |"
     private const val BIRDS = "C:1.5 E:.5 G C' | A C':.5 A:.5 G:2 | F:1.5 G:.5 E C | D:2 C -"
 
-    val ALL = listOf(
+    private const val STAR_PT = "Bri- lha, bri- lha sem pa- rar, / es- tre- li- nha do lu- ar!"
+    private const val CIRCLE = "F F A A | C' C' Bb A | G Bb A G | F:2 A C' | Bb A G F | E C Bb G | A F G E"
+    private const val FISH_TEXT = "Co- mo po- de~o pei- xe vi- vo / vi- ver fo- ra da~á- gua fri- a?"
+    private const val ALONE = "sem a tu- a, sem a tu- a, / sem a tu- a com- pa- nhi- a?"
+
+    private val GERMAN = listOf(
         Song("duck", "Alle meine Entchen", 1, 104, 4.0, 48.0,
             "C D E F | G:2 G:2 | A A A A | G:4 | A A A A | G:4 | F F F F | E:2 E:2 | D D D D | C:4",
             "Al- le mei- ne Ent- chen / schwim- men auf dem See, schwim- men auf dem See, / Köpf- chen in das Was- ser, / Schwänz- chen in die Höh."),
@@ -182,11 +192,78 @@ object Songs {
             "$ELISE_TURN E:.5 G#:.5 B:.5 | C':1 -:.5 E:.5 $ELISE_TURN E:.5 C':.5 B:.5 | A:2"),
     )
 
-    fun byKey(key: String?) = ALL.firstOrNull { it.key == key } ?: ALL[0]
+    private fun tune(key: String) = GERMAN.first { it.key == key }
+
+    /**
+     * For Brazil: its own folk songs, and tunes known everywhere. The usual Portuguese words of the birthday song and of
+     * "Twinkle, twinkle" are not known to be free, so these have the old English words and words of our own.
+     */
+    private val BRAZILIAN = listOf(
+        Song("soldier", "Marcha, soldado", 1, 184, 4.0, 110.0,
+            "G:2 G E | C:2 C E | G G G E | D:3 E | F F F D | G:2 G A | G F E D | C:4",
+            "Mar- cha, sol- da- do, / ca- be- ça de pa- pel! / Quem não mar- char di- rei- to / vai pre- so pro quar- tel."),
+        Song("melon", "Capelinha de melão", 1, 168, 4.0, 85.0,
+            "E F | G G E F | G:2 G G | A:2 C':2 | G:2 D E | F E D E | F F F A | G:2 F:2 | E:2",
+            "Ca- pe- li- nha de me- lão / é de São Jo- ão, / é de cra- vo, é de ro- sa,~é / de man- je- ri- cão."),
+        tune("lamb").with("Mary Had a Little Lamb"),
+        Song("balloon", "Cai, cai, balão", 1, 160, 4.0, 20.0,
+            "G | G:1.5 F:.5 E G | G:1.5 F:.5 E G | A G F E | D:3 D:.5 E:.5 | F D:.5 E:.5 F D:.5 E:.5 | F:2 G A | G F E D | C:4",
+            "Cai, cai, ba- lão, cai, cai, ba- lão, / na ru- a do sa- bão. / Não cai, não, não cai, não, não cai, não, / cai a- qui na mi- nha mão!"),
+        tune("star").with("Brilha, brilha, estrelinha",
+            "$STAR_PT / Lá no céu, tão lon- ge~as- sim, / pis- ca, pis- ca só pra mim. / $STAR_PT"),
+        tune("bridge"),
+        Song("lollipop", "Pirulito que bate, bate", 1, 144, 4.0, 335.0,
+            "E:.5 F:.5 | G:.5 G G:.5 F E | A A:2 D:.5 E:.5 | F:.5 F F:.5 E D | G:3 E | G:.5 G G:.5 F E | A C' B A | G F E D | C:3",
+            "Pi- ru- li- to que ba- te, ba- te, / pi- ru- li- to que já ba- teu. / Quem gos- ta de mim é e- la, / quem gos- ta de- la sou eu."),
+        Song("tomcat", "Atirei o pau no gato", 2, 104, 4.0, 40.0,
+            "G:1.5 F:.5 E:.5 D:.5 E:.5 F:.5 | G G G A:.5 G:.5 | F F F G:.5 F:.5 | E E E C:.5 C:.5 | A A A B:.5 A:.5 | G G G F:.5 E:.5 | G F:.5 E:.5 G:.5 F:.5 E:.5 D:.5 | C C' C':2",
+            "A- ti- rei o pau no ga- to- to, / mas o ga- to- to não mor- reu- reu- reu. / Do- na Chi- ca- ca ad- mi- rou- se- se / do ber- ro, do ber- ro que~o ga- to deu: / Mi- au!"),
+        Song("circle", "Ciranda, cirandinha", 2, 176, 4.0, 300.0,
+            "C C | $CIRCLE | F:2 C C | $CIRCLE | F:2",
+            "Ó ci- ran- da, ci- ran- di- nha, / va- mos to- dos ci- ran- dar! / Va- mos dar a mei- a vol- ta, / vol- ta~e mei- a va- mos dar. / " +
+                "O a- nel que tu me des- te / e- ra vi- dro~e se que- brou; / o a- mor que tu me ti- nhas / e- ra pou- co~e se~a- ca- bou."),
+        Song("canoe", "A canoa virou", 2, 168, 4.0, 200.0,
+            "G G | G:2 G F | E:2 G G | C' C' C' B | A:2 A A | D' D' D' C' | B B B A | G:2 A B | C':2",
+            "A ca- no- a vi- rou, / pois dei- xa- ram~e- la vi- rar. / Foi por cau- sa da Ma- ri- a / que não sou- be re- mar."),
+        Song("fish", "Peixe vivo", 2, 168, 4.0, 185.0,
+            "E G | G F F A | A G E G | G F D F | F E E G | G F F A | A G E G | G F D F | F E - C:.5 C:.5 | A:1.5 B:.5 C':1.5 B:.5 | A G - C:.5 C:.5 | A:1.5 B:.5 C':1.5 B:.5 | " +
+                "A G E G | G F F A | A G E G | G F D F | F E E G | G F F A | A G E G | G F D E | C C",
+            "$FISH_TEXT / $FISH_TEXT / Co- mo po- de- rei vi- ver, _ / co- mo po- de- rei vi- ver _ / $ALONE / $ALONE"),
+        tune("bell").with("Frère Jacques", "Frè- re Jac- ques, Frè- re Jac- ques, / dor- mez- vous? Dor- mez- vous? / Son- nez les ma- ti- nes! / Son- nez les ma- ti- nes! / Din, din, don, din, din, don."),
+        tune("cake").with("Parabéns (Happy Birthday)",
+            "Hap- py birth- day to you, / hap- py birth- day to you, / hap- py birth- day, dear Tas- to, / hap- py birth- day to you!"),
+        tune("joy").with("Ode à Alegria",
+            "Can- ta, can- ta, que~a- le- gri- a, / to- do mun- do~a ce- le- brar! / Vem co- mi- go nes- ta ro- da, / va- mos jun- tos, vem dan- çar! / " +
+                "Can- ta~o ven- to, can- ta~o _ ri- o, / can- ta~a _ ter- ra, can- ta~o mar; / to- da gen- te nu- ma fes- ta, / to- dos jun- tos a can- tar!"),
+        tune("sleigh"),
+        Song("herb", "Alecrim dourado", 3, 132, 4.0, 130.0,
+            "G:2 F:2 | E E:.5 D:.5 E G | F:.5 F:.5 F:.5 E:.5 F G | F:.5 F:.5 F:.5 E:.5 F G | E:2 E:2 | - C D C | A:4 | - A:.5 A:.5 A B | G G:.5 G:.5 G A | F F:.5 F:.5 F G | E:4",
+            "A- le- crim, a- le- crim dou- ra- do / que nas- ceu no cam- po / sem ser se- me- a- do. / Foi meu a- mor / que me dis- se~as- sim / que~a flor do cam- po é o a- le- crim."),
+        Song("street", "Se essa rua fosse minha", 3, 120, 4.0, 225.0,
+            "E E | A A E C | A, C G F | E:2 B,:2 | -:2 E E | B B G# E | F E C' B | A:4 | -:2 E E | A A C' B | A G F E | G:2 F:2 | -:2 F D | E:2 B G# | E D C B, | A,:4",
+            "Se~es- sa ru- a, se~es- sa ru- a fos- se mi- nha, / eu man- da- va, eu man- da- va la- dri- lhar / com pe- dri- nhas, com pe- dri- nhas de bri- lhan- te, / pa- ra~o meu, pa- ra~o meu a- mor pas- sar."),
+        // The words are by Pedro Sinzig (1876–1952).
+        tune("moon").with("Noite Feliz",
+            "Noi- te fe- liz! Noi- te fe- liz! / Ó Se- nhor, Deus de~a- mor, / po- bre- zi- nho nas- ceu em Be- lém. / Eis na la- pa Je- sus, nos- so bem. / " +
+                "Dor- me~em paz, ó Je- sus, _ / dor- me~em paz, ó _ Je- sus!"),
+        tune("rose").with("Para Elisa"),
+    )
+
+    /** Every song of the app; a tune that both languages have is in it twice, with the same key. */
+    val ALL = GERMAN + BRAZILIAN
+
+    /** The songs for the language of the app. */
+    val list get() = if (Lang.pt) BRAZILIAN else GERMAN
+
+    fun byKey(key: String?) = (list + ALL).firstOrNull { it.key == key } ?: list[0]
 }
 
 /** How a song is practised: listen, play with the song waiting for every note, or play in time. */
-enum class Way(val label: String) { LISTEN("Zuhören"), WAIT("Mitspielen"), BEAT("Im Takt") }
+enum class Way(private val text: Text) {
+    LISTEN(Text("Zuhören", "Ouvir")), WAIT(Text("Mitspielen", "Tocar junto")), BEAT(Text("Im Takt", "No ritmo"));
+
+    val label get() = text.toString()
+}
 
 enum class Fate { OPEN, HIT, MISSED }
 

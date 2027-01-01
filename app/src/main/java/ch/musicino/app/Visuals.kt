@@ -52,7 +52,7 @@ abstract class Visual {
     }
 
     companion object {
-        val ALL = listOf("bubbles" to "Blasen", "fireworks" to "Feuerwerk", "wave" to "Klangwelle", "flowers" to "Blumen", "dance" to "Pinguin-Tanz", "notes" to "Notenblatt")
+        val ALL = listOf("bubbles" to Text("Blasen", "Bolhas"), "fireworks" to Text("Feuerwerk", "Fogos"), "wave" to Text("Klangwelle", "Onda sonora"), "flowers" to Text("Blumen", "Flores"), "dance" to Text("Pinguin-Tanz", "Dança do pinguim"), "notes" to Text("Notenblatt", "Partitura"))
 
         fun create(key: String): Visual = when (key) {
             "fireworks" -> Fireworks()
@@ -527,7 +527,7 @@ class Staff {
         }
         if (name) {
             paint.textSize = 13f
-            c.drawText(NoteNames.of(midi, Store.names), x, if (up) cy + r + 15 else cy - r - 6, paint)
+            c.drawText(NoteNames.of(midi, Store.noteNames), x, if (up) cy + r + 15 else cy - r - 6, paint)
         }
     }
 }

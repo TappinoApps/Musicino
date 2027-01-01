@@ -6,13 +6,16 @@ import org.json.JSONObject
 import java.util.Calendar
 
 /** An age level: how many white keys the piano has and how much the games ask for. */
-class Age(val key: String, val name: String, val sub: String, val color: Int, val low: Int, val whites: Int)
+class Age(val key: String, private val names: Text, private val subs: Text, val color: Int, val low: Int, val whites: Int) {
+    val name get() = names.toString()
+    val sub get() = subs.toString()
+}
 
 val AGES = listOf(
-    Age("mini", "Mini", "3 bis 5 Jahre", rgb("#ff8a3d"), 60, 8),
-    Age("kids", "Kinder", "6 bis 8 Jahre", rgb("#2fae62"), 60, 10),
-    Age("pro", "Profis", "9 bis 12 Jahre", rgb("#2f7de1"), 60, 15),
-    Age("adult", "Eltern", "Für Grosse", rgb("#8b5cf6"), 48, 22),
+    Age("mini", Text("Mini", "Mini"), Text("3 bis 5 Jahre", "3 a 5 anos"), rgb("#ff8a3d"), 60, 8),
+    Age("kids", Text("Kinder", "Crianças"), Text("6 bis 8 Jahre", "6 a 8 anos"), rgb("#2fae62"), 60, 10),
+    Age("pro", Text("Profis", "Craques"), Text("9 bis 12 Jahre", "9 a 12 anos"), rgb("#2f7de1"), 60, 15),
+    Age("adult", Text("Eltern", "Pais"), Text("Für Grosse", "Para adultos"), rgb("#8b5cf6"), 48, 22),
 )
 
 /** A sticker in the album: an instrument on a colored label. */
@@ -42,6 +45,10 @@ object Store {
     var voice = true
     var rate = 0.95f
     var names = "de"
+
+    /** How to write the notes: where the setting was never touched ("de"), Brazilians say Dó Ré Mi. */
+    val noteNames get() = if (names == "de" && Lang.pt) "do" else names
+    var lang = "" // "" follows the phone, "de" or "pt"
     var colors = true
     var learn = ""
     var theme = "" // "" follows the phone, "light" or "dark"
@@ -74,6 +81,7 @@ object Store {
                 names = s.optString("names", "de")
                 colors = s.optBoolean("colors", true)
                 learn = s.optString("learn", "")
+                lang = s.optString("lang", "").takeIf { it == "de" || it == "pt" } ?: ""
                 theme = s.optString("theme", "").takeIf { it == "light" || it == "dark" } ?: ""
                 limit = s.optInt("limit", 0)
             }
@@ -94,7 +102,7 @@ object Store {
             .put("rec", JSONArray().apply { recording.forEach { put(it.at); put(it.midi); put(if (it.down) 1 else 0) } })
             .put("recWith", recordedWith)
             .put("set", JSONObject().put("voice", voice).put("rate", rate.toDouble()).put("names", names).put("colors", colors)
-                .put("learn", learn).put("theme", theme).put("limit", limit))
+                .put("learn", learn).put("lang", lang).put("theme", theme).put("limit", limit))
             .put("day", JSONObject().put("d", dayDate).put("s", daySeconds).put("u", dayUnlocked))
         appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, j.toString()).apply()
     }

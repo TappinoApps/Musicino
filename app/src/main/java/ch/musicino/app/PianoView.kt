@@ -57,7 +57,7 @@ class PianoView(context: Context) : View(context) {
     private val d = resources.displayMetrics.density
 
     init {
-        contentDescription = "Klavier"
+        contentDescription = tr("Klavier", "Piano")
     }
 
     /** Shows a key pressed by the app itself. */

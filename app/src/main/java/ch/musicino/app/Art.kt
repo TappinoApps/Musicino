@@ -300,6 +300,70 @@ fun Ink.songArt(key: String) {
             fill("M50 80Q38 72 42 66Q46 62 50 67Q54 62 58 66Q62 72 50 80Z", rgb("#ff7fb0"), w = 2.4f)
             line("M58 24H67L58 35H67M74 8H85L74 21H85", INK, 3.4f)
         }
+        "soldier" -> {
+            fill("M14 96Q16 76 34 74H66Q84 76 86 96Z", rgb("#2f7de1")); line("M38 76L50 92L62 76", Color.WHITE, 4f)
+            circle(50f, 56f, 23f, rgb("#ffdcb8"))
+            fill("M50 2L76 34H24Z", rgb("#fff4e0")); fill("M14 30Q50 40 86 30L77 47Q50 53 23 47Z", rgb("#fff4e0")); fill("M50 12L53 18L60 19L55 24L56 30L50 27L44 30L45 24L40 19L47 18Z", rgb("#ff4b5e"), w = 1.8f)
+            circle(41f, 59f, 3.4f, INK, stroke = false); circle(59f, 59f, 3.4f, INK, stroke = false); line("M43 68q7 5 14 0", INK, 3f)
+        }
+        "melon" -> {
+            fill("M8 34H92Q90 84 50 86Q10 84 8 34Z", rgb("#4fc75a")); fill("M17 34H83Q80 74 50 76Q20 74 17 34Z", rgb("#ffb35c"), w = 2.4f)
+            for ((x, y) in listOf(34f to 44f, 50f to 48f, 66f to 44f, 42f to 58f, 58f to 58f)) ellipse(x, y, 2.6f, 4f, rgb("#fff4e0"), w = 1.8f)
+            for (i in 0 until 5) moved(50f, 20f, i * 72f) { circle(0f, -8f, 6f, rgb("#ff5b8a"), w = 2.4f) }
+            circle(50f, 20f, 5f, rgb("#ffd02e"), w = 2.4f)
+        }
+        "balloon" -> {
+            fill("M50 6L84 34L62 74H38L16 34Z", rgb("#ff4b5e")); fill("M50 6L62 34L56 74H44L38 34Z", rgb("#ffd02e"))
+            line("M16 34H84", INK, 3f); light("M42 16L24 32H32Z", 0.5f)
+            fill("M38 74H62V82H38Z", rgb("#2f7de1")); fill("M50 84Q58 92 50 98Q42 92 50 84Z", ORANGE, w = 2.2f)
+        }
+        "lollipop" -> {
+            line("M50 56V96", INK, 9f); line("M50 56V96", Color.WHITE, 4.6f)
+            circle(50f, 36f, 29f, rgb("#ff6fa5")); line("M50 36q-6-7 1-11q12-2 12 11q0 16-15 15q-17-2-15-19q3-17 20-17", Color.WHITE, 5f)
+            light("M27 30Q30 16 43 12Q34 20 32 32Z", 0.5f)
+        }
+        "tomcat" -> {
+            fill("M22 46L18 10L44 26Z", rgb("#7d879c")); fill("M78 46L82 10L56 26Z", rgb("#7d879c"))
+            fill("M50 22C76 22 86 40 86 56C86 76 70 86 50 86C30 86 14 76 14 56C14 40 24 22 50 22Z", rgb("#7d879c"))
+            circle(36f, 50f, 9f, Color.WHITE, w = 2.6f); circle(64f, 50f, 9f, Color.WHITE, w = 2.6f); circle(36f, 50f, 3.6f, INK, stroke = false); circle(64f, 50f, 3.6f, INK, stroke = false)
+            fill("M45 60H55L50 65Z", rgb("#ff8fa8"), w = 2.2f); ellipse(50f, 73f, 6f, 6f, rgb("#a3263d"), w = 2.4f)
+            line("M28 64L6 60M28 69L8 74M72 64L94 60M72 69L92 74", INK, 2.4f)
+        }
+        "circle" -> {
+            ellipse(50f, 86f, 44f, 9f, rgb("#8fdc8a"), w = 2.6f)
+            line("M6 50L24 60L38 50L50 60L62 50L76 60L94 50", INK, 8f); line("M6 50L24 60L38 50L50 60L62 50L76 60L94 50", rgb("#c98a5b"), 4f)
+            for ((i, x) in listOf(22f, 50f, 78f).withIndex()) {
+                fill("M$x 50L${x + 13} 84H${x - 13}Z", rgb(listOf("#ff4b5e", "#ffd02e", "#27b7e8")[i])); circle(x, 38f, 12.5f, rgb(listOf("#ffdcb8", "#a9683c", "#e5ad7c")[i]))
+                fill("M${x - 13} 37Q${x - 12} 22 $x 22Q${x + 12} 22 ${x + 13} 37Q$x 28 ${x - 13} 37Z", rgb(listOf("#5a3418", "#2b1a10", "#7a4a24")[i]), w = 2.4f)
+                circle(x - 4, 39f, 1.9f, INK, stroke = false); circle(x + 4, 39f, 1.9f, INK, stroke = false); line("M${x - 4} 44q4 3 8 0", INK, 2f)
+            }
+        }
+        "canoe" -> {
+            line("M74 14L40 84", INK, 8f); line("M74 14L40 84", rgb("#f3c98b"), 4f); ellipse(75f, 13f, 7f, 10f, rgb("#f3c98b"))
+            fill("M4 44Q24 54 50 54Q76 54 96 44Q92 78 64 78H36Q8 78 4 44Z", WOOD); line("M12 60Q50 70 88 60", INK, 2.6f)
+            line("M2 84q10-7 20 0t20 0t20 0t20 0t16 0", rgb("#2f8fe0"), 6f)
+        }
+        "fish" -> {
+            fill("M72 50L96 28Q90 50 96 74Z", rgb("#ff9130")); fill("M36 30Q50 10 64 32Z", rgb("#ff9130"))
+            fill("M6 52Q20 26 46 26Q68 28 80 50Q68 76 46 78Q20 78 6 52Z", rgb("#ffb02e")); line("M34 34Q44 52 34 70", INK, 3f)
+            circle(24f, 46f, 5f, Color.WHITE, w = 2.4f); circle(23f, 46f, 2.2f, INK, stroke = false); line("M12 58q6 4 11 1", INK, 2.6f)
+            line("M50 44q5 6 0 12M62 42q5 7 0 15", rgb("#d97800"), 3f); circle(10f, 24f, 4f, rgb("#d8f1ff"), w = 2f); circle(18f, 12f, 3f, rgb("#d8f1ff"), w = 2f)
+        }
+        "herb" -> {
+            line("M50 96Q54 50 48 10", INK, 7f); line("M50 96Q54 50 48 10", rgb("#2f9e58"), 3.6f)
+            for (i in 0..4) for (side in listOf(-1f, 1f)) {
+                val y = 84f - i * 15
+                fill("M51 ${y}Q${51 + side * 14} ${y - 20} ${51 + side * 34} ${y - 18}Q${51 + side * 22} ${y - 2} 51 ${y}Z", rgb(if (i % 2 == 0) "#3cbf6c" else "#6fd08c"), w = 2.4f)
+            }
+            for ((x, y) in listOf(48f to 12f, 26f to 40f, 76f to 54f)) { for (k in 0 until 5) moved(x, y, k * 72f) { circle(0f, -6f, 4.5f, rgb("#ffd02e"), w = 2f) }; circle(x, y, 3.4f, ORANGE, w = 2f) }
+        }
+        "street" -> {
+            fill("M36 30H64L96 94H4Z", rgb("#8d97ad"))
+            for ((x, y, c) in listOf(Triple(50f, 42f, "#bfe6ff"), Triple(40f, 58f, "#ff9bd0"), Triple(62f, 60f, "#ffe07a"), Triple(28f, 80f, "#bfe6ff"), Triple(52f, 80f, "#9bf0c0"), Triple(76f, 82f, "#ff9bd0")))
+                fill("M$x ${y - 8}L${x + 8} ${y}L$x ${y + 8}L${x - 8} ${y}Z", rgb(c), w = 2.4f)
+            line("M12 62V28M88 62V28", INK, 7f); line("M12 62V28M88 62V28", WOOD, 3.4f); circle(12f, 22f, 12f, rgb("#37b266")); circle(88f, 22f, 12f, rgb("#37b266"))
+            fill("M50 24Q36 15 41 7Q46 3 50 9Q54 3 59 7Q64 15 50 24Z", rgb("#ff4b5e"), w = 2.6f)
+        }
         else -> {
             line("M50 50Q46 74 52 96", INK, 7f); line("M50 50Q46 74 52 96", rgb("#2f9e58"), 3.6f)
             fill("M50 78Q66 62 80 70Q70 86 50 78Z", rgb("#3cbf6c")); fill("M49 84Q34 70 20 78Q30 92 49 84Z", rgb("#3cbf6c"))

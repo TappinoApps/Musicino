@@ -18,7 +18,8 @@ Geschrieben in Kotlin, direkt auf dem Android-Framework und ohne fremde Biblioth
 - **Klavier** für viele Finger zugleich, auch zum Darüberstreichen. Vier Altersstufen mit 8, 10, 15 oder 22 weissen Tasten; jeder Ton hat seine Farbe
 - **12 Instrumente:** Klavier, Spieldose, Xylofon, Gitarre, Geige, Flöte, Trompete, Akkordeon, Orgel, Weltraum, Katzenchor und Trommeln. Tasto erzählt zu jedem etwas
 - **6 Bilder, die zur Musik tanzen:** Blasen, Feuerwerk, Klangwelle, Blumen, Pinguin-Tanz und Notenblatt
-- **19 Lieder** mit Text zum Mitsingen, in drei Arten: Zuhören, Mitspielen (das Lied wartet auf die richtige Taste) und Im Takt; dazu drei Tempi
+- **Deutsch und brasilianisches Portugiesisch:** Die App folgt der Sprache des Handys, oder die Eltern wählen sie
+- **19 Lieder** je Sprache, mit Text zum Mitsingen, in drei Arten: Zuhören, Mitspielen (das Lied wartet auf die richtige Taste) und Im Takt; dazu drei Tempi
 - **4 Musik-Spiele:** Finde die Taste, Echo-Spiel, Hoch oder tief?, Noten lesen
 - Aufnehmen und wieder abspielen, Sterne und Sticker-Album
 - **Elternbereich** hinter einer Rechenaufgabe: Vorlesen, Tonnamen (C D E … H, C D E … B, Do Re Mi), bunte Tasten, Instrumente auf Französisch oder Englisch, Farben, Spielzeit pro Tag
@@ -43,6 +44,7 @@ Alles liegt in `app/src/main/java/ch/musicino/app/`.
 | --- | --- |
 | `Synth.kt` | Berechnet die Klänge und mischt sie (ohne Android) |
 | `Music.kt` | Lieder, Tastatur, Tonnamen und die Regeln beim Üben (ohne Android) |
+| `Lang.kt` | Die Sprachen: `tr("Deutsch", "Português")` und `Text` (ohne Android) |
 | `Instruments.kt` | Die Instrumente und was Tasto erzählt |
 | `Engine.kt` | Tonausgabe mit kurzer Verzögerung |
 | `PianoView.kt` | Die Tasten |
@@ -54,7 +56,7 @@ Alles liegt in `app/src/main/java/ch/musicino/app/`.
 | `Art.kt` | Tasto, Instrumente, Liedbilder, Sticker |
 | `Store.kt`, `Voice.kt` | Was die App sich merkt; Tastos Stimme (Sprachausgabe von Android) |
 
-Ein neues Lied ist ein Eintrag in `Songs` in `Music.kt`: Noten wie `G:2` (Ton und Länge in Schlägen), Silben im Text, und ein Bild in `songArt` in `Art.kt`.
+Ein neues Lied ist ein Eintrag in `GERMAN` oder `BRAZILIAN` von `Songs` in `Music.kt`: Noten wie `G:2` (Ton und Länge in Schlägen), Silben im Text, und ein Bild in `songArt` in `Art.kt`.
 
 ## Google Play
 

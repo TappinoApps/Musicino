@@ -38,7 +38,7 @@ abstract class PianoScreen : Screen() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         piano = PianoView(this)
         piano.colors = Store.colors
-        piano.label = { m -> if (Store.names == "off" || isBlack(m)) null else NoteNames.of(m, Store.names) }
+        piano.label = { m -> if (Store.names == "off" || isBlack(m)) null else NoteNames.of(m, Store.noteNames) }
         bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         middle = FrameLayout(this)
         root = LinearLayout(this).apply {
@@ -123,7 +123,7 @@ abstract class PianoScreen : Screen() {
     /** Lets the choice of instruments pop up; [picked] gets the new one. */
     protected fun instrumentBox(choices: List<Instrument>, picked: (Instrument) -> Unit) {
         box {
-            title("Instrument wählen")
+            title(tr("Instrument wählen", "Escolher o instrumento"))
             val grid = Grid(context, 92, 3, dp(8)).apply { columnsFor = { w -> (w / dp(100)).coerceAtLeast(3) } }
             for (i in choices) grid.addView(tile(instrumentView(i.key), i.name, i.key == instrument) {
                 closeBox()
@@ -168,9 +168,9 @@ abstract class PianoScreen : Screen() {
         val sticker = Store.reward(key, won)
         Engine.win()
         val praise = when (won) {
-            3 -> "Fantastisch!"
-            2 -> "Super gespielt!"
-            else -> "Gut gemacht!"
+            3 -> tr("Fantastisch!", "Fantástico!")
+            2 -> tr("Super gespielt!", "Você tocou super bem!")
+            else -> tr("Gut gemacht!", "Muito bem!")
         }
         box {
             title(praise)
@@ -185,9 +185,9 @@ abstract class PianoScreen : Screen() {
             para(message)
             val prize = LinearLayout(context).apply { gravity = Gravity.CENTER }
             prize.addView(stickerView(sticker), lp(dp(66), dp(66)))
-            prize.addView(text("Neuer Sticker: ${Instruments.byKey(sticker.key).name}", 16f, Look.BOLD), lp(WRAP, WRAP).apply { leftMargin = dp(10) })
+            prize.addView(text(tr("Neuer Sticker: ${Instruments.byKey(sticker.key).name}", "Nova figurinha: ${Instruments.byKey(sticker.key).name}"), 16f, Look.BOLD), lp(WRAP, WRAP).apply { leftMargin = dp(10) })
             addView(prize, lp(MATCH, WRAP).apply { topMargin = dp(4) })
-            val list = arrayListOf<View>(pill("Zum Menü") { finish() }, pill("Nochmal", go = next == null) { closeBox(); again() })
+            val list = arrayListOf<View>(pill(tr("Zum Menü", "Ir ao menu")) { finish() }, pill(tr("Nochmal", "De novo"), go = next == null) { closeBox(); again() })
             if (next != null) list.add(pill(next.first, go = true) { closeBox(); next.second() })
             buttons(*list.toTypedArray())
         }

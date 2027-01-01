@@ -259,7 +259,7 @@ class IconButton(context: Context, description: String, var icon: Ink.(Int) -> U
 
     companion object {
         fun back(context: Context, onClick: () -> Unit) =
-            IconButton(context, "Zurück") { c -> line("M15 5l-7 7 7 7", c, 3f) }.apply { setOnClickListener { onClick() } }
+            IconButton(context, tr("Zurück", "Voltar")) { c -> line("M15 5l-7 7 7 7", c, 3f) }.apply { setOnClickListener { onClick() } }
     }
 }
 

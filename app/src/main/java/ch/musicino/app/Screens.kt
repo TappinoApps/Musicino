@@ -87,7 +87,7 @@ class Flow(context: Context, private val gap: Int = context.dp(10), private val 
     }
 }
 
-/** Set when the look changes in the parents' area: the rebuilt screen opens the parents' area again. */
+/** Set when the look or the language changes in the parents' area: the rebuilt screen opens the parents' area again. */
 private var reopenParents = false
 
 /** Every screen: the comic page as background, and the pop-up boxes the game shows over it. */
@@ -99,10 +99,16 @@ abstract class Screen : Activity() {
         super.onCreate(savedInstanceState)
         Look.update(this)
         builtDark = Look.dark
+        updateLang()
         window.setBackgroundDrawable(Halftone(resources.displayMetrics.density))
         // Dark icons on the mint page, light ones on the night blue, whatever the phone's mode is.
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = if (Look.dark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+    }
+
+    /** The parents' area can fix the language; otherwise it follows the phone. */
+    private fun updateLang() {
+        Lang.pt = Store.lang.ifEmpty { resources.configuration.locales[0].language } == "pt"
     }
 
     override fun onPostCreate(savedInstanceState: Bundle?) {
@@ -214,13 +220,14 @@ abstract class Screen : Activity() {
     fun albumBox() {
         box {
             val n = Store.stickers.size
-            title("Sticker-Album")
-            para(if (n > 0) "Du hast $n Sticker gesammelt." else "Noch leer. Spiel ein Lied, dann klebt Tasto hier deinen ersten Sticker ein.")
+            title(tr("Sticker-Album", "Álbum de figurinhas"))
+            para(if (n > 0) tr("Du hast $n Sticker gesammelt.", "Você já juntou $n ${if (n == 1) "figurinha" else "figurinhas"}.")
+            else tr("Noch leer. Spiel ein Lied, dann klebt Tasto hier deinen ersten Sticker ein.", "Ainda vazio. Toque uma música e o Tasto cola aqui a sua primeira figurinha."))
             val slots = max(12, ceil((n + 1) / 12.0).toInt() * 12)
             val grid = Grid(context, 64, 0, dp(8)).apply { columnsFor = { w -> max(1, (w + dp(8)) / (dp(64) + dp(8))) } }
             for (i in 0 until slots) grid.addView(stickerView(Store.stickers.getOrNull(i)))
             addView(grid, lp(MATCH, WRAP).apply { topMargin = dp(12) })
-            buttons(pill("Schliessen", go = true) { closeBox() })
+            buttons(pill(tr("Schliessen", "Fechar"), go = true) { closeBox() })
         }
     }
 
@@ -229,15 +236,15 @@ abstract class Screen : Activity() {
         val a = 6 + Random.nextInt(4)
         val b = 5 + Random.nextInt(5)
         box {
-            title("Nur für Eltern")
-            para("Bitte rechne: $a × $b")
+            title(tr("Nur für Eltern", "Só para os pais"))
+            para(tr("Bitte rechne: $a × $b", "Quanto é $a × $b?"))
             val input = EditText(context).apply {
                 inputType = InputType.TYPE_CLASS_NUMBER
                 textSize = 22f
                 typeface = Look.BOLD
                 setTextColor(Look.ink)
                 gravity = Gravity.CENTER
-                contentDescription = "Ergebnis"
+                contentDescription = tr("Ergebnis", "Resultado")
                 background = comic(Look.card, 12f, 0f)
                 setPadding(dp(10), dp(6), dp(10), dp(6))
                 // Sideways, the keyboard would fill the whole screen and hide the sum.
@@ -263,7 +270,7 @@ abstract class Screen : Activity() {
                     check(); true
                 } else false
             }
-            buttons(pill("Abbrechen") { closeBox() }, pill("OK", go = true) { check() })
+            buttons(pill(tr("Abbrechen", "Cancelar")) { closeBox() }, pill("OK", go = true) { check() })
             input.requestFocus()
             input.postDelayed({
                 (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(input, 0)
@@ -340,11 +347,11 @@ abstract class Screen : Activity() {
             if (sure) {
                 action()
                 Store.save()
-                b.text = "Erledigt"
+                b.text = tr("Erledigt", "Pronto")
                 b.enabledLook(false)
             } else {
                 sure = true
-                b.text = "Wirklich? Nochmals tippen"
+                b.text = tr("Wirklich? Nochmals tippen", "Tem certeza? Toque de novo")
             }
         }
         return b
@@ -353,31 +360,45 @@ abstract class Screen : Activity() {
     fun parentBox() {
         box {
             gravity = Gravity.START
-            title("Elternbereich")
-            section("Stimme")
-            switch("Vorlesen", Store.voice) { Store.voice = it; Store.save() }
-            choice("Sprechtempo", listOf("0.85" to "Ruhig", "0.95" to "Normal", "1.05" to "Flott"),
+            title(tr("Elternbereich", "Área dos pais"))
+            section("Sprache · Idioma")
+            choice(tr("Sprache der App", "Idioma do aplicativo"), listOf("" to tr("Wie das Handy", "Como o celular"), "de" to "Deutsch", "pt" to "Português"), Store.lang) {
+                val before = Lang.pt
+                Store.lang = it
+                Store.save()
+                updateLang()
+                if (Lang.pt != before) {
+                    reopenParents = true
+                    recreate()
+                }
+            }
+
+            section(tr("Stimme", "Voz"))
+            switch(tr("Vorlesen", "Ler em voz alta"), Store.voice) { Store.voice = it; Store.save() }
+            choice(tr("Sprechtempo", "Velocidade da fala"), listOf("0.85" to tr("Ruhig", "Calma"), "0.95" to "Normal", "1.05" to tr("Flott", "Rápida")),
                 when {
                     Store.rate < 0.9f -> "0.85"
                     Store.rate < 1f -> "0.95"
                     else -> "1.05"
                 }) { Store.rate = it.toFloat(); Store.save() }
-            val status = note("Sprachausgabe von Android: wird geprüft …")
-            Voice.germanStatus { status.text = it }
+            val status = note(tr("Sprachausgabe von Android: wird geprüft …", "Voz do Android: verificando…"))
+            Voice.status { status.text = it }
             val testRow = Flow(context, dp(10), center = false)
-            testRow.addView(pill("Probe hören") { Voice.speak(listOf(Line(HELLO)), force = true) })
-            testRow.addView(pill("Deutsche Stimme installieren") { Voice.installVoice(context) })
+            testRow.addView(pill(tr("Probe hören", "Ouvir um teste")) { Voice.speak(listOf(Line(HELLO)), force = true) })
+            testRow.addView(pill(tr("Deutsche Stimme installieren", "Instalar a voz em português")) { Voice.installVoice(context) })
             addView(testRow, lp(MATCH, WRAP).apply { topMargin = dp(10) })
 
-            section("Klavier")
-            choice("Namen der Töne", listOf("de" to "C D E … H", "en" to "C D E … B", "do" to "Do Re Mi", "off" to "Keine"), Store.names) { Store.names = it; Store.save() }
-            switch("Bunte Tasten", Store.colors) { Store.colors = it; Store.save() }
-            note("Jeder Ton hat seine Farbe: C ist rot, D orange, E gelb. Die Farben helfen Kindern, die noch nicht lesen.")
-            choice("Instrumente in einer Fremdsprache", listOf("" to "Aus", "fr" to "Französisch", "en" to "Englisch"), Store.learn) { Store.learn = it; Store.save() }
-            note("Tasto sagt beim Wählen auch, wie das Instrument auf Französisch oder Englisch heisst.")
+            section(tr("Klavier", "Piano"))
+            val styles = if (Lang.pt) listOf("do" to "Dó Ré Mi", "en" to "C D E … B", "off" to "Nenhum")
+            else listOf("de" to "C D E … H", "en" to "C D E … B", "do" to "Do Re Mi", "off" to "Keine")
+            choice(tr("Namen der Töne", "Nomes das notas"), styles, Store.noteNames) { Store.names = it; Store.save() }
+            switch(tr("Bunte Tasten", "Teclas coloridas"), Store.colors) { Store.colors = it; Store.save() }
+            note(tr("Jeder Ton hat seine Farbe: C ist rot, D orange, E gelb. Die Farben helfen Kindern, die noch nicht lesen.", "Cada nota tem a sua cor: Dó é vermelho, Ré é laranja, Mi é amarelo. As cores ajudam as crianças que ainda não leem."))
+            choice(tr("Instrumente in einer Fremdsprache", "Instrumentos em outra língua"), listOf("" to tr("Aus", "Não"), "fr" to tr("Französisch", "Francês"), "en" to tr("Englisch", "Inglês")), Store.learn) { Store.learn = it; Store.save() }
+            note(tr("Tasto sagt beim Wählen auch, wie das Instrument auf Französisch oder Englisch heisst.", "Ao escolher um instrumento, o Tasto também diz o nome dele em francês ou inglês."))
 
-            section("Aussehen")
-            choice("Farben", listOf("" to "Wie das Handy", "light" to "Hell", "dark" to "Dunkel"), Store.theme) {
+            section(tr("Aussehen", "Aparência"))
+            choice(tr("Farben", "Cores"), listOf("" to tr("Wie das Handy", "Como o celular"), "light" to tr("Hell", "Claras"), "dark" to tr("Dunkel", "Escuras")), Store.theme) {
                 Store.theme = it
                 Store.save()
                 Look.update(context)
@@ -387,17 +408,17 @@ abstract class Screen : Activity() {
                 }
             }
 
-            section("Spielzeit")
-            choice("Minuten pro Tag", listOf("0" to "Unbegrenzt", "15" to "15", "30" to "30", "60" to "60"), Store.limit.toString()) { Store.limit = it.toInt(); Store.save() }
+            section(tr("Spielzeit", "Tempo de uso"))
+            choice(tr("Minuten pro Tag", "Minutos por dia"), listOf("0" to tr("Unbegrenzt", "Sem limite"), "15" to "15", "30" to "30", "60" to "60"), Store.limit.toString()) { Store.limit = it.toInt(); Store.save() }
             val n = Store.minutesToday
-            addView(text("Heute gespielt: $n ${if (n == 1) "Minute" else "Minuten"}", 17f, Look.BOLD), lp(MATCH, WRAP).apply { topMargin = dp(10) })
+            addView(text(tr("Heute gespielt: $n ${if (n == 1) "Minute" else "Minuten"}", "Tocado hoje: $n ${if (n == 1) "minuto" else "minutos"}"), 17f, Look.BOLD), lp(MATCH, WRAP).apply { topMargin = dp(10) })
 
-            section("Daten")
+            section(tr("Daten", "Dados"))
             val data = Flow(context, dp(10), center = false)
-            data.addView(confirmButton("Sticker-Album leeren") { Store.stickers.clear() })
-            data.addView(confirmButton("Sterne löschen") { Store.stars.clear() })
+            data.addView(confirmButton(tr("Sticker-Album leeren", "Esvaziar o álbum")) { Store.stickers.clear() })
+            data.addView(confirmButton(tr("Sterne löschen", "Apagar as estrelas")) { Store.stars.clear() })
             addView(data, lp(MATCH, WRAP).apply { topMargin = dp(10) })
-            buttons(pill("Fertig", go = true) { closeBox() })
+            buttons(pill(tr("Fertig", "Pronto"), go = true) { closeBox() })
         }
     }
 
@@ -405,14 +426,14 @@ abstract class Screen : Activity() {
     fun pauseBox(onMenu: () -> Unit) {
         box {
             art(tastoView(sleepy = true), 150)
-            title("Tasto macht Pause")
-            para("Für heute ist genug Musik gespielt. Morgen geht es weiter!")
+            title(tr("Tasto macht Pause", "O Tasto faz uma pausa"))
+            para(tr("Für heute ist genug Musik gespielt. Morgen geht es weiter!", "Por hoje já tocamos bastante. Amanhã tem mais!"))
             buttons(
-                pill("Eltern: freischalten") { gateBox { Store.unlockToday(); closeBox() } },
-                pill("Zum Menü", go = true) { closeBox(); onMenu() },
+                pill(tr("Eltern: freischalten", "Pais: liberar")) { gateBox { Store.unlockToday(); closeBox() } },
+                pill(tr("Zum Menü", "Ir ao menu"), go = true) { closeBox(); onMenu() },
             )
         }
-        Voice.speak("Ich bin müde. Morgen spielen wir weiter!")
+        Voice.speak(tr("Ich bin müde. Morgen spielen wir weiter!", "Estou com sono. Amanhã a gente toca mais!"))
     }
 
     /** Opens a playing screen, unless the playing time is used up. */
@@ -425,7 +446,7 @@ abstract class Screen : Activity() {
     }
 
     companion object {
-        const val HELLO = "Hallo, ich bin Tasto, der Pinguin am Klavier. Komm, wir machen Musik!"
+        val HELLO get() = tr("Hallo, ich bin Tasto, der Pinguin am Klavier. Komm, wir machen Musik!", "Oi, eu sou o Tasto, o pinguim pianista. Vem, vamos fazer música!")
     }
 }
 

@@ -159,7 +159,7 @@ class StageView(context: Context) : View(context) {
                 paint.typeface = Look.HEAVY
                 paint.textAlign = Paint.Align.CENTER
                 paint.textSize = min(17f, min(half * 1.05f, (bottom - high) * 0.8f))
-                c.drawText(NoteNames.of(n.midi, Store.names), cx, bottom - min(9f, (bottom - high) * 0.28f), paint)
+                c.drawText(NoteNames.of(n.midi, Store.noteNames), cx, bottom - min(9f, (bottom - high) * 0.28f), paint)
             }
         }
         // The line where the notes meet their keys

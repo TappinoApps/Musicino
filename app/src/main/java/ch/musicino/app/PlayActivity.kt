@@ -40,8 +40,8 @@ class PlayActivity : PianoScreen() {
         bar.addView(backButton())
         instrumentPill = artPill({}, "") { instrumentBox(Instruments.ALL) { pick(it) } }
         visualPill = artPill({}, "") { visualBox() }
-        recordButton = IconButton(this, "Aufnehmen", Icons.record).apply { setOnClickListener { toggleRecord() } }
-        playButton = IconButton(this, "Aufnahme abspielen", Icons.play).apply { setOnClickListener { toggleReplay() } }
+        recordButton = IconButton(this, tr("Aufnehmen", "Gravar"), Icons.record).apply { setOnClickListener { toggleRecord() } }
+        playButton = IconButton(this, tr("Aufnahme abspielen", "Ouvir a gravação"), Icons.play).apply { setOnClickListener { toggleReplay() } }
         bar.addView(View(this), lp(0, 1, 1f))
         bar.addView(instrumentPill, lp(WRAP, WRAP).apply { leftMargin = gap })
         bar.addView(visualPill, lp(WRAP, WRAP).apply { leftMargin = gap })
@@ -91,8 +91,8 @@ class PlayActivity : PianoScreen() {
         val lines = arrayListOf(Line("${i.article}. ${i.fact}"))
         var extra = ""
         when (Store.learn) {
-            "fr" -> { extra = "\nAuf Französisch: ${i.fr}"; lines += Line("Auf Französisch:"); lines += Line(i.fr, "fr") }
-            "en" -> { extra = "\nAuf Englisch: ${i.en}"; lines += Line("Auf Englisch:"); lines += Line(i.en, "en") }
+            "fr" -> { extra = "\n${tr("Auf Französisch", "Em francês")}: ${i.fr}"; lines += Line(tr("Auf Französisch:", "Em francês:")); lines += Line(i.fr, "fr") }
+            "en" -> { extra = "\n${tr("Auf Englisch", "Em inglês")}: ${i.en}"; lines += Line(tr("Auf Englisch:", "Em inglês:")); lines += Line(i.en, "en") }
         }
         say("${i.article}: ${i.fact}$extra")
         main.postDelayed({ Voice.speak(lines) }, 900)
@@ -110,10 +110,10 @@ class PlayActivity : PianoScreen() {
     private fun showInstrument() {
         val i = Instruments.byKey(instrument)
         instrumentPill.setPill({ instrument(i.key) }, i.name)
-        instrumentPill.contentDescription = "Instrument: ${i.name}"
+        instrumentPill.contentDescription = tr("Instrument: ${i.name}", "Instrumento: ${i.name}")
         val names = piano.label
         // Drum keys make noises, not notes.
-        if (i.key == "drums") piano.label = { null } else if (Store.names != "off") piano.label = { m -> if (isBlack(m)) null else NoteNames.of(m, Store.names) } else piano.label = names
+        if (i.key == "drums") piano.label = { null } else if (Store.names != "off") piano.label = { m -> if (isBlack(m)) null else NoteNames.of(m, Store.noteNames) } else piano.label = names
         piano.invalidate()
     }
 
@@ -122,14 +122,14 @@ class PlayActivity : PianoScreen() {
     private fun showVisual(key: String) {
         val v = Visual.ALL.firstOrNull { it.first == key } ?: Visual.ALL[0]
         stage.visual = Visual.create(v.first)
-        visualPill.setPill({ visualArt(v.first) }, v.second)
-        visualPill.contentDescription = "Bild: ${v.second}"
+        visualPill.setPill({ visualArt(v.first) }, v.second.toString())
+        visualPill.contentDescription = tr("Bild: ${v.second}", "Imagem: ${v.second}")
     }
 
     private fun visualBox() = box {
-        title("Bild wählen")
+        title(tr("Bild wählen", "Escolher a imagem"))
         val grid = Grid(context, 92, 3, dp(8)).apply { columnsFor = { 3 } }
-        for ((key, name) in Visual.ALL) grid.addView(tile(ArtView(context, 0f, 0f, 100f, 100f) { visualArt(key) }, name, key == Store.visual) {
+        for ((key, name) in Visual.ALL) grid.addView(tile(ArtView(context, 0f, 0f, 100f, 100f) { visualArt(key) }, name.toString(), key == Store.visual) {
             closeBox()
             Store.visual = key
             Store.save()
@@ -182,7 +182,7 @@ class PlayActivity : PianoScreen() {
             stopReplay()
             tape = ArrayList()
             tapeStart = SystemClock.uptimeMillis()
-            say("Aufnahme läuft. Spiel etwas!")
+            say(tr("Aufnahme läuft. Spiel etwas!", "Gravando. Toque alguma coisa!"))
         } else {
             piano.letGo()
             tape = null
@@ -192,7 +192,7 @@ class PlayActivity : PianoScreen() {
                 Store.recording = t.map { Tap(it.at - first, it.midi, it.down) }
                 Store.recordedWith = instrument
                 Store.save()
-                say("Aufgenommen! Tippe auf den Pfeil und hör dir zu.")
+                say(tr("Aufgenommen! Tippe auf den Pfeil und hör dir zu.", "Gravado! Toque na seta para se ouvir."))
             }
         }
         markTape()
@@ -201,7 +201,7 @@ class PlayActivity : PianoScreen() {
     private fun toggleReplay() {
         if (replay != null) return stopReplay()
         if (tape != null) toggleRecord()
-        if (Store.recording.isEmpty()) return say("Drück zuerst auf den roten Punkt und spiel etwas.")
+        if (Store.recording.isEmpty()) return say(tr("Drück zuerst auf den roten Punkt und spiel etwas.", "Primeiro aperte o ponto vermelho e toque alguma coisa."))
         Engine.prepare(Store.recordedWith, piano.keyboard.all)
         replay = Store.recording
         replayTime = -0.3

@@ -7,8 +7,8 @@ import android.os.Looper
 import android.speech.tts.TextToSpeech
 import java.util.Locale
 
-/** Something Tasto says, in German, French or English. */
-class Line(val text: String, val lang: String = "de")
+/** Something Tasto says, in the language of the app, in French or English. */
+class Line(val text: String, val lang: String = Lang.code)
 
 /** Tasto's voice: the device's text-to-speech reads what he says. */
 object Voice {
@@ -33,7 +33,7 @@ object Voice {
         }
         tts = TextToSpeech(app) { status ->
             ready = status == TextToSpeech.SUCCESS
-            if (!ready) error = "Die Sprachausgabe startet nicht."
+            if (!ready) error = tr("Die Sprachausgabe startet nicht.", "A voz do aparelho não inicia.")
             main.post(then)
         }
     }
@@ -57,12 +57,12 @@ object Voice {
             val ok = t.setLanguage(when (line.lang) {
                 "fr" -> Locale.FRANCE
                 "en" -> Locale.UK
-                else -> Locale.GERMANY
+                else -> locale
             })
             if (ok == TextToSpeech.LANG_MISSING_DATA || ok == TextToSpeech.LANG_NOT_SUPPORTED) {
                 // Without a voice for the language, the word is only shown as text.
-                if (line.lang != "de") continue
-                error = "Auf diesem Gerät fehlt die deutsche Stimme."
+                if (line.lang != Lang.code) continue
+                error = tr("Auf diesem Gerät fehlt die deutsche Stimme.", "Falta a voz em português neste aparelho.")
             }
             t.speak(line.text, TextToSpeech.QUEUE_ADD, null, "musicino-$token-$i")
         }
@@ -74,13 +74,15 @@ object Voice {
         if (ready) tts?.stop()
     }
 
-    /** Whether the device voice can speak German. */
-    fun germanStatus(result: (String) -> Unit) = ensure {
-        val ok = if (ready) tts?.isLanguageAvailable(Locale.GERMANY) ?: -2 else -2
-        result("Sprachausgabe von Android: " + when {
-            !ready -> "startet nicht"
-            ok >= TextToSpeech.LANG_AVAILABLE -> "Deutsch ist bereit"
-            else -> "die deutsche Stimme fehlt"
+    private val locale get() = if (Lang.pt) Locale.forLanguageTag("pt-BR") else Locale.GERMANY
+
+    /** Whether the device voice can speak the language of the app. */
+    fun status(result: (String) -> Unit) = ensure {
+        val ok = if (ready) tts?.isLanguageAvailable(locale) ?: -2 else -2
+        result(tr("Sprachausgabe von Android: ", "Voz do Android: ") + when {
+            !ready -> tr("startet nicht", "não inicia")
+            ok >= TextToSpeech.LANG_AVAILABLE -> tr("Deutsch ist bereit", "o português está pronto")
+            else -> tr("die deutsche Stimme fehlt", "falta a voz em português")
         })
     }
 

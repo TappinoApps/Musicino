@@ -32,14 +32,14 @@ class MainActivity : Screen() {
         }
         buildTop()
         buildHero()
-        column.addView(h2("Wer spielt?"))
+        column.addView(h2(tr("Wer spielt?", "Quem vai tocar?")))
         buildAges()
         buildFree()
-        column.addView(h2("Lieder lernen"))
+        column.addView(h2(tr("Lieder lernen", "Aprender músicas")))
         buildSongs()
-        column.addView(h2("Musik-Spiele"))
+        column.addView(h2(tr("Musik-Spiele", "Jogos musicais")))
         buildQuizzes()
-        column.addView(h2("Instrumente kennenlernen"))
+        column.addView(h2(tr("Instrumente kennenlernen", "Conhecer os instrumentos")))
         buildInstruments()
         setContentView(ScrollView(this).apply {
             fitsSystemWindows = true
@@ -63,7 +63,7 @@ class MainActivity : Screen() {
     }
 
     private fun refresh() {
-        albumButton.text = "Sticker-Album (${Store.stickers.size})"
+        albumButton.text = tr("Sticker-Album (${Store.stickers.size})", "Álbum de figurinhas (${Store.stickers.size})")
         markAges()
         starRows.forEach { it.invalidate() }
     }
@@ -74,9 +74,9 @@ class MainActivity : Screen() {
 
     private fun buildTop() {
         val top = Flow(this, dp(10), center = false)
-        albumButton = pill("Sticker-Album", size = if (narrow) 14f else 17f) { albumBox() }
+        albumButton = pill(tr("Sticker-Album", "Álbum de figurinhas"), size = if (narrow) 14f else 17f) { albumBox() }
         top.addView(albumButton)
-        top.addView(pill("Elternbereich", size = if (narrow) 14f else 17f) { gateBox { parentBox() } })
+        top.addView(pill(tr("Elternbereich", "Área dos pais"), size = if (narrow) 14f else 17f) { gateBox { parentBox() } })
         column.addView(LinearLayout(this).apply {
             gravity = Gravity.END
             addView(top)
@@ -125,7 +125,7 @@ class MainActivity : Screen() {
             card.addView(AgeBand(this, a), lp(MATCH, dp(if (narrow) 30 else 54)))
             card.addView(heading(a.name, if (narrow) 19f else 24f).apply { setPadding(side, dp(6), dp(4), 0) })
             card.addView(text(a.sub, if (narrow) 12f else 15f).apply { alpha = 0.8f; setPadding(side, dp(2), dp(4), 0) })
-            if (!narrow) card.addView(text("${a.whites} weisse Tasten", 15f).apply { alpha = 0.8f; setPadding(side, dp(2), dp(4), 0) })
+            if (!narrow) card.addView(text(tr("${a.whites} weisse Tasten", "${a.whites} teclas brancas"), 15f).apply { alpha = 0.8f; setPadding(side, dp(2), dp(4), 0) })
             ageCards.add(a to box)
             ages.addView(card, lp(0, MATCH, 1f).apply { if (i > 0) leftMargin = dp(if (narrow) 7 else 14) })
         }
@@ -187,10 +187,10 @@ class MainActivity : Screen() {
         val s = dp(if (narrow) 66 else 104)
         button.addView(instrumentView("piano"), lp(s, s))
         val right = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(if (narrow) 12 else 20), 0, 0, 0) }
-        right.addView(heading("Freies Spiel", if (narrow) 26f else 36f).apply { setTextColor(Color.WHITE) })
-        right.addView(text("${Instruments.ALL.size} Instrumente, Feuerwerk, tanzende Pinguine und mehr. Du kannst dich auch aufnehmen!", if (narrow) 14f else 17f, Look.BODY, Color.WHITE), lp(MATCH, WRAP).apply { topMargin = dp(4) })
+        right.addView(heading(tr("Freies Spiel", "Tocar livremente"), if (narrow) 26f else 36f).apply { setTextColor(Color.WHITE) })
+        right.addView(text(tr("${Instruments.ALL.size} Instrumente, Feuerwerk, tanzende Pinguine und mehr. Du kannst dich auch aufnehmen!", "${Instruments.ALL.size} instrumentos, fogos de artifício, pinguins dançarinos e muito mais. Você também pode se gravar!"), if (narrow) 14f else 17f, Look.BODY, Color.WHITE), lp(MATCH, WRAP).apply { topMargin = dp(4) })
         button.addView(right, lp(0, WRAP, 1f))
-        if (!narrow) button.addView(pill("Los!", go = true, size = 20f) { button.performClick() })
+        if (!narrow) button.addView(pill(tr("Los!", "Vamos!"), go = true, size = 20f) { button.performClick() })
         column.addView(button, lp(MATCH, WRAP).apply { topMargin = dp(20) })
     }
 
@@ -220,11 +220,11 @@ class MainActivity : Screen() {
 
     private fun buildSongs() {
         val grid = Grid(this, 200, 2, dp(if (narrow) 9 else 14))
-        for (s in Songs.ALL) {
+        for (s in Songs.list) {
             val c = card(panel(s.hue, if (narrow) 74 else 96) { songArt(s.key) }, s.title, null) {
                 play(Intent(this, SongActivity::class.java).putExtra(SongActivity.SONG, s.key))
             }
-            c.sub(listOf("Leicht", "Mittel", "Schwierig")[s.level - 1])
+            c.sub(listOf(tr("Leicht", "Fácil"), tr("Mittel", "Médio"), tr("Schwierig", "Difícil"))[s.level - 1])
             c.stars("song_${s.key}")
             grid.addView(c)
         }
@@ -271,6 +271,6 @@ private class StarRow(context: Context, private val key: String) : View(context)
             Ink(canvas).winStar(i < won)
             canvas.restore()
         }
-        contentDescription = "$won von 3 Sternen"
+        contentDescription = tr("$won von 3 Sternen", "$won de 3 estrelas")
     }
 }

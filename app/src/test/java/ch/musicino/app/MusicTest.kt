@@ -35,6 +35,25 @@ class MusicTest {
     }
 
     @Test
+    fun everyLanguageHasItsSongsAndNames() {
+        try {
+            for (pt in listOf(false, true)) {
+                Lang.pt = pt
+                assertEquals(Songs.list.size, Songs.list.map { it.key }.toSet().size)
+                for (s in Songs.list) assertTrue(s.key, Songs.byKey(s.key) === s)
+                assertTrue(Songs.list.zipWithNext().all { (a, b) -> a.level <= b.level })
+            }
+            assertEquals("Ré", NoteNames.of(62, "do"))
+            assertEquals("Brilha, brilha, estrelinha", Songs.byKey("star").title)
+            assertEquals("que o", Songs.byKey("tomcat").notes.first { ' ' in it.syllable }.syllable)
+        } finally {
+            Lang.pt = false
+        }
+        assertEquals("Re", NoteNames.of(62, "do"))
+        assertEquals("Funkel, funkel, kleiner Stern", Songs.byKey("star").title)
+    }
+
+    @Test
     fun keyboardsCoverTheSongs() {
         for (s in Songs.ALL) for (whites in listOf(8, 10, 15)) {
             val k = Keyboard.covering(s.lowest, s.highest, whites)
