@@ -109,7 +109,8 @@ class SongActivity : PianoScreen() {
     }
 
     override fun onBoxClosed() {
-        if (!awake) return
+        super.onBoxClosed()
+        if (!awake || isFinishing) return
         // Closed by a tap beside the box: the song starts again.
         if (ended) begin() else stage.running = true
     }
@@ -182,9 +183,9 @@ class SongActivity : PianoScreen() {
             silenceAll()
             piano.dark()
             if (way == Way.LISTEN) {
-                Voice.speak("Das war: ${song.title}. Jetzt bist du dran!")
                 way = Way.WAIT
                 begin()
+                Voice.speak("Das war: ${song.title}. Jetzt bist du dran!")
                 return@post
             }
             piano.letGo()

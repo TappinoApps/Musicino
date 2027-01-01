@@ -27,10 +27,7 @@ abstract class PianoScreen : Screen() {
     private val second = object : Runnable {
         override fun run() {
             if (!boxOpen) Store.countSeconds(10)
-            if (Store.limitReached && !boxOpen) {
-                onLimit()
-                pauseBox { finish() }
-            }
+            checkLimit()
             main.postDelayed(this, 10_000)
         }
     }
@@ -76,6 +73,8 @@ abstract class PianoScreen : Screen() {
         fullScreen()
         Engine.start()
         main.postDelayed(second, 10_000)
+        // Android can bring this screen back without the menu, which would have checked.
+        checkLimit()
     }
 
     override fun onPause() {
@@ -88,8 +87,19 @@ abstract class PianoScreen : Screen() {
         super.onPause()
     }
 
+    private fun checkLimit() {
+        if (!Store.limitReached || boxOpen) return
+        onLimit()
+        pauseBox { finish() }
+    }
+
     /** The playing time is used up in the middle of something. */
     protected open fun onLimit() {}
+
+    /** However the pause box or the sum behind it is closed: without more time there is only the menu. */
+    override fun onBoxClosed() {
+        if (awake && Store.limitReached) finish()
+    }
 
     protected fun useKeyboard(k: Keyboard) {
         piano.keyboard = k

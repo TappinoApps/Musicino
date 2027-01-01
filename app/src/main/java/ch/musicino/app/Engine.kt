@@ -39,7 +39,9 @@ object Engine {
 
     fun start() {
         if (thread != null) return
-        thread = Playing().also { it.start() }
+        // A new mixer: what was still ringing on the last screen stays there.
+        mixer = Mixer(rate)
+        thread = Playing(mixer).also { it.start() }
     }
 
     fun stop() {
@@ -49,7 +51,7 @@ object Engine {
         thread = null
     }
 
-    private class Playing : Thread("musicino-audio") {
+    private class Playing(private val mixer: Mixer) : Thread("musicino-audio") {
         @Volatile
         var running = true
 
@@ -74,8 +76,7 @@ object Engine {
             try {
                 track.play()
                 while (running) {
-                    // For a moment the thread of the last screen may still be running.
-                    synchronized(mixer) { mixer.render(buf, burst) }
+                    mixer.render(buf, burst)
                     keep(buf)
                     if (track.write(buf, 0, burst, AudioTrack.WRITE_BLOCKING) < 0) break
                     val n = track.underrunCount

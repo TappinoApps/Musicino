@@ -38,6 +38,9 @@ class QuizActivity : PianoScreen() {
     private var second = 60
     private var busy = true
     private var begun = false
+
+    /** The screen came back with a box over it: the round goes on when the box closes. */
+    private var stalled = false
     private val mini get() = Store.age == "mini"
     private val expert get() = Store.age == "pro" || Store.age == "adult"
 
@@ -88,7 +91,11 @@ class QuizActivity : PianoScreen() {
 
     override fun onResume() {
         super.onResume()
-        if (boxOpen) return
+        if (boxOpen) stalled = true else go()
+    }
+
+    private fun go() {
+        stalled = false
         if (!begun) {
             begun = true
             say(quiz.intro)
@@ -103,7 +110,9 @@ class QuizActivity : PianoScreen() {
     }
 
     override fun onBoxClosed() {
-        if (awake && round >= rounds && !busy) finish()
+        super.onBoxClosed()
+        if (!awake || isFinishing) return
+        if (round >= rounds && !busy) finish() else if (stalled) go()
     }
 
     private fun say(value: String, aloud: Boolean = true) {
@@ -116,6 +125,7 @@ class QuizActivity : PianoScreen() {
     private fun hop() = tasto.animate().translationY(-dpf(22f)).setDuration(140).withEndAction { tasto.animate().translationY(0f).setDuration(200).start() }.start()
 
     private fun next() {
+        stalled = false
         round++
         slips = 0
         piano.hint = null
