@@ -140,7 +140,7 @@ class SongActivity : PianoScreen() {
             } else silence(n.midi)
             piano.light(n.midi, down)
         }
-        run.onBeat = { b -> if (way == Way.BEAT && b < song.end) Engine.click(Math.floorMod(b, song.beats.toInt()) == 0) }
+        run.onBeat = { b -> if (way == Way.BEAT && b + song.pickup < song.end) Engine.click(Math.floorMod(b, song.beats.toInt()) == 0) }
         piano.open = way != Way.LISTEN
         stage.run = run
         if (awake) stage.running = true

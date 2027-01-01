@@ -18,7 +18,7 @@ Geschrieben in Kotlin, direkt auf dem Android-Framework und ohne fremde Biblioth
 - **Klavier** für viele Finger zugleich, auch zum Darüberstreichen. Vier Altersstufen mit 8, 10, 15 oder 22 weissen Tasten; jeder Ton hat seine Farbe
 - **12 Instrumente:** Klavier, Spieldose, Xylofon, Gitarre, Geige, Flöte, Trompete, Akkordeon, Orgel, Weltraum, Katzenchor und Trommeln. Tasto erzählt zu jedem etwas
 - **6 Bilder, die zur Musik tanzen:** Blasen, Feuerwerk, Klangwelle, Blumen, Pinguin-Tanz und Notenblatt
-- **14 Lieder** mit Text zum Mitsingen, in drei Arten: Zuhören, Mitspielen (das Lied wartet auf die richtige Taste) und Im Takt; dazu drei Tempi
+- **19 Lieder** mit Text zum Mitsingen, in drei Arten: Zuhören, Mitspielen (das Lied wartet auf die richtige Taste) und Im Takt; dazu drei Tempi
 - **4 Musik-Spiele:** Finde die Taste, Echo-Spiel, Hoch oder tief?, Noten lesen
 - Aufnehmen und wieder abspielen, Sterne und Sticker-Album
 - **Elternbereich** hinter einer Rechenaufgabe: Vorlesen, Tonnamen (C D E … H, C D E … B, Do Re Mi), bunte Tasten, Instrumente auf Französisch oder Englisch, Farben, Spielzeit pro Tag

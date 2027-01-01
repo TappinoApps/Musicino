@@ -142,6 +142,25 @@ class MusicTest {
         assertEquals(1, idle.stars)
     }
 
+    /** In a song with an upbeat the metronome follows the bars, not the first note. */
+    @Test
+    fun metronomeFollowsTheBars() {
+        for (s in Songs.ALL) {
+            val first = s.score.substringBefore("|").trim().split(Regex("\\s+")).sumOf { it.substringAfter(":", "1").toDouble() }
+            val upbeat = if (first < s.beats) first else 0.0
+            val run = SongRun(s, Way.BEAT, 1f)
+            var strong = 0
+            run.onBeat = { b ->
+                if (b >= 0 && b % s.beats.toInt() == 0) {
+                    assertEquals("${s.key}, bar ${strong + 1}", upbeat + strong * s.beats, run.time, 0.05)
+                    strong++
+                }
+            }
+            while (!run.finished) run.tick(0.016)
+            assertTrue(s.key, strong > 3)
+        }
+    }
+
     @Test
     fun listeningPlaysEveryNoteAndLetsItGo() {
         val run = SongRun(Songs.byKey("rose"), Way.LISTEN, 1f)

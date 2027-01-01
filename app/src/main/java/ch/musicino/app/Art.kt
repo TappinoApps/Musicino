@@ -226,6 +226,22 @@ fun Ink.songArt(key: String) {
             fill("M2 58H98V67H2Z", rgb("#e0604f")); line("M2 86q12-7 24 0t24 0t24 0t24 0", rgb("#2f8fe0"), 5f)
             circle(27f, 42f, 3f, INK, stroke = false); circle(73f, 42f, 3f, INK, stroke = false)
         }
+        "bug" -> {
+            line("M40 24Q37 11 27 10M60 24Q63 11 73 10", INK, 3.4f); circle(26f, 10f, 3.6f, rgb("#7cc644")); circle(74f, 10f, 3.6f, rgb("#7cc644"))
+            fill("M17 66Q14 20 50 20Q86 20 83 66Z", rgb("#7cc644")); light("M26 42Q30 28 44 25Q34 33 32 44Z", 0.5f)
+            for (x in listOf(38f, 62f)) { circle(x, 41f, 9.5f, Color.WHITE, w = 2.6f); circle(x + 3.5f, 43f, 4.2f, INK, stroke = false) }
+            line("M43 55q7 4 14 0", INK, 2.8f)
+            fill("M3 62H97V95H3Z", rgb("#cf7050")); line("M3 73H97M3 84H97M26 62V73M58 62V73M88 62V73M12 73V84M42 73V84M73 73V84M26 84V95M58 84V95M88 84V95", INK, 2.2f)
+            ellipse(25f, 62f, 8f, 5.5f, rgb("#7cc644"), w = 2.6f); ellipse(75f, 62f, 8f, 5.5f, rgb("#7cc644"), w = 2.6f)
+        }
+        "fox" -> {
+            fill("M14 46L16 8L44 26Z", rgb("#f5802a")); fill("M86 46L84 8L56 26Z", rgb("#f5802a"))
+            fill("M21 32L22 18L33 26Z", rgb("#5a3418"), stroke = false); fill("M79 32L78 18L67 26Z", rgb("#5a3418"), stroke = false)
+            fill("M50 21C74 21 88 34 93 48Q76 57 66 74Q58 90 50 90Q42 90 34 74Q24 57 7 48C12 34 26 21 50 21Z", rgb("#f5802a"))
+            fill("M7 48Q32 44 42 60Q47 68 50 68Q53 68 58 60Q68 44 93 48Q76 57 66 74Q58 90 50 90Q42 90 34 74Q24 57 7 48Z", Color.WHITE, w = 2.4f)
+            circle(35f, 44f, 4.2f, INK, stroke = false); circle(65f, 44f, 4.2f, INK, stroke = false)
+            ellipse(50f, 86f, 7f, 5f, INK, stroke = false)
+        }
         "bell" -> {
             circle(50f, 82f, 8f, rgb("#e09a00")); circle(50f, 14f, 6f, GOLD)
             fill("M50 18C72 18 74 40 76 56Q78 68 88 76H12Q22 68 24 56C26 40 28 18 50 18Z", GOLD)
@@ -245,6 +261,27 @@ fun Ink.songArt(key: String) {
             for ((x, d) in listOf(32f to 14f, 66f to -14f)) moved(x, 38f, d) { fill("M0 -10C14 -10 16 8 17 18Q18 26 24 32H-24Q-18 26 -17 18C-16 8 -14 -10 0 -10Z", GOLD); circle(0f, 36f, 5.5f, rgb("#e09a00")) }
             fill("M50 26L22 8V36Z", rgb("#ff4b5e")); fill("M50 26L78 8V36Z", rgb("#ff4b5e")); circle(50f, 24f, 7f, rgb("#ff4b5e"))
         }
+        "donkey" -> {
+            fill("M36 36Q12 20 20 3Q40 6 46 30Z", rgb("#97a1b5")); fill("M64 36Q88 20 80 3Q60 6 54 30Z", rgb("#97a1b5"))
+            fill("M35 28Q23 18 25 10Q36 14 40 27Z", rgb("#ffb7c5"), stroke = false); fill("M65 28Q77 18 75 10Q64 14 60 27Z", rgb("#ffb7c5"), stroke = false)
+            fill("M50 24C70 24 76 38 74 54Q73 66 73 76Q70 95 50 95Q30 95 27 76Q27 66 26 54C24 38 30 24 50 24Z", rgb("#97a1b5"))
+            fill("M38 30Q40 12 50 19Q60 12 62 30Q56 40 50 33Q44 40 38 30Z", rgb("#4a4f60"), w = 2.6f)
+            circle(38f, 50f, 4.2f, INK, stroke = false); circle(62f, 50f, 4.2f, INK, stroke = false)
+            ellipse(50f, 77f, 25f, 17f, rgb("#ece7df")); ellipse(41f, 70f, 2.6f, 3.4f, INK, stroke = false); ellipse(59f, 70f, 2.6f, 3.4f, INK, stroke = false)
+            fill("M38 79H62Q60 89 50 89Q40 89 38 79Z", rgb("#a3263d"), w = 2.4f)
+        }
+        "birds" -> {
+            line("M4 84Q50 76 96 84", INK, 9f); line("M4 84Q50 76 96 84", WOOD, 5f)
+            for ((c, side) in listOf("#4fa8e8" to 1f, "#ff6b5e" to -1f)) {
+                canvas.save(); canvas.translate(50f, 0f); canvas.scale(side * 0.92f, 0.92f); canvas.translate(-4f, 7f)
+                fill("M-38 62L-49 74L-42 78L-30 70Z", rgb(c)); line("M-28 76V82M-20 76V82", INK, 3f)
+                fill("M-42 56Q-42 32 -23 32Q-5 32 -6 54Q-7 77 -25 77Q-42 77 -42 56Z", rgb(c))
+                fill("M-9 42L1 47L-7 53Z", ORANGE, w = 2.4f); circle(-16f, 45f, 3.4f, INK, stroke = false)
+                fill("M-38 56Q-26 52 -20 62Q-28 72 -38 66Z", Color.WHITE, w = 2.4f, alpha = 0.7f)
+                canvas.restore()
+            }
+            line("M46 24V7L60 4V20", INK, 3.4f); ellipse(42f, 24f, 5f, 4f, INK, stroke = false); ellipse(56f, 20f, 5f, 4f, INK, stroke = false)
+        }
         "tree" -> {
             fill("M44 78H56V94H44Z", WOOD); fill("M50 40L86 80H14Z", rgb("#2f9e58")); fill("M50 24L78 58H22Z", rgb("#37b266")); fill("M50 8L70 36H30Z", rgb("#43c776"))
             for ((x, y, c) in listOf(Triple(40f, 50f, "#ff4b5e"), Triple(60f, 46f, "#ffd02e"), Triple(34f, 72f, "#27b7e8"), Triple(54f, 68f, "#f062b4"), Triple(70f, 74f, "#ff9130"))) circle(x, y, 4f, rgb(c), w = 2f)
@@ -254,6 +291,14 @@ fun Ink.songArt(key: String) {
             fill("M62 10C30 12 14 34 18 58C22 82 48 96 76 84C52 80 42 62 44 44C45 30 52 18 62 10Z", rgb("#ffe07a"))
             line("M28 54q5 4 9 0", INK, 3f)
             for ((x, y, r) in listOf(Triple(74f, 34f, 9f), Triple(88f, 58f, 6f), Triple(66f, 60f, 5f))) fill("M$x ${y - r}L${x + r * .3f} ${y - r * .3f}L${x + r} ${y}L${x + r * .3f} ${y + r * .3f}L$x ${y + r}L${x - r * .3f} ${y + r * .3f}L${x - r} ${y}L${x - r * .3f} ${y - r * .3f}Z", Color.WHITE, w = 2f)
+        }
+        "cradle" -> {
+            line("M10 84Q50 102 90 84", INK, 9f); line("M10 84Q50 102 90 84", rgb("#8a5226"), 5f)
+            fill("M12 54Q4 14 36 12Q44 30 42 54Z", rgb("#ffb3d1"))
+            circle(40f, 46f, 13f, rgb("#ffdcb8")); line("M33 46q3 3 6 0M43 46q3 3 6 0", INK, 2.4f); line("M39 52q2.500 2 5 0", INK, 2.2f); line("M40 33q-3-5 2-7", INK, 2.6f)
+            fill("M30 60Q50 44 68 48Q86 50 86 60Z", rgb("#8fc7ff")); fill("M10 56H90L82 86H18Z", WOOD)
+            fill("M50 80Q38 72 42 66Q46 62 50 67Q54 62 58 66Q62 72 50 80Z", rgb("#ff7fb0"), w = 2.4f)
+            line("M58 24H67L58 35H67M74 8H85L74 21H85", INK, 3.4f)
         }
         else -> {
             line("M50 50Q46 74 52 96", INK, 7f); line("M50 50Q46 74 52 96", rgb("#2f9e58"), 3.6f)

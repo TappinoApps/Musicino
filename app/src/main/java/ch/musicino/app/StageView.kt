@@ -117,8 +117,7 @@ class StageView(context: Context) : View(context) {
             c.drawRect(i * unit - 0.7f, 0f, i * unit + 0.7f, h, paint)
         }
         // Bar lines
-        val pickup = song.score.substringBefore("|").trim().split(Regex("\\s+")).sumOf { it.substringAfter(":", "1").toDouble() }.let { if (it < song.beats) it else 0.0 }
-        var bar = pickup + floor((shown - pickup) / song.beats) * song.beats
+        var bar = song.pickup + floor((shown - song.pickup) / song.beats) * song.beats
         while (true) {
             val y = floor - ((bar - shown) * beat).toFloat()
             if (y < 0) break
@@ -173,14 +172,16 @@ class StageView(context: Context) : View(context) {
     }
 
     private fun countIn(c: Canvas, r: SongRun) {
-        val n = kotlin.math.ceil(-shown).toInt()
-        if (n < 1 || n > r.song.beats) return
-        val k = (-shown - (n - 1)).toFloat()
+        // Counts the bar the song begins in: an upbeat comes in on its last beats.
+        val t = shown - r.song.pickup
+        val beat = floor(t).toInt()
+        if (beat < -r.song.beats) return
+        val k = (beat + 1 - t).toFloat()
         paint.typeface = Look.COMIC
         paint.textAlign = Paint.Align.CENTER
         paint.textSize = min(h * 0.5f, 96f) * (0.8f + 0.3f * k)
         val y = h * 0.62f
-        val text = (r.song.beats.toInt() - n + 1).toString()
+        val text = (r.song.beats.toInt() + beat + 1).toString()
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 9f
         paint.color = INK

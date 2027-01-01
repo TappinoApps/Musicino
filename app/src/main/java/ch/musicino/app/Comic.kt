@@ -186,9 +186,10 @@ fun Context.text(value: CharSequence, size: Float = 17f, face: Typeface = Look.B
         setLineSpacing(0f, 1.1f)
     }
 
-/** A heading in the comic font. */
+/** A heading in the comic font, with room above it for the dots of Ä, Ö and Ü, which would be cut off. */
 fun Context.heading(value: CharSequence, size: Float = 24f): TextView = text(value, size, Look.COMIC).apply {
     letterSpacing = 0.03f
+    setPadding(0, dpf(size * 0.14f).toInt(), 0, 0)
 }
 
 /** A rounded comic button with a label; [go] makes it the coral main action. */

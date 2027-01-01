@@ -103,6 +103,9 @@ class Song(val key: String, val title: String, val level: Int, val bpm: Int, val
         }
     }
     val end = notes.last().let { it.start + it.length }
+
+    /** The beats before the first full bar. */
+    val pickup = score.substringBefore("|").trim().split(Regex("\\s+")).sumOf { it.substringAfter(":", "1").toDouble() }.let { if (it < beats) it else 0.0 }
     val lowest = notes.minOf { it.midi }
     val highest = notes.maxOf { it.midi }
 
@@ -118,6 +121,7 @@ object Songs {
     private const val TANNE = "C:.5 | F:.75 F:.25 F:1.5 G:.5 | A:.75 A:.25 A:1.5 A:.5 | G:.5 A:.5 Bb E | G F"
     private const val TANNE_TEXT = "O Tan- nen- baum, o Tan- nen- baum, / wie treu sind dei- ne Blät- ter!"
     private const val TWINKLE = "C C G G | A A G:2 | F F E E | D D C:2 |"
+    private const val BIRDS = "C:1.5 E:.5 G C' | A C':.5 A:.5 G:2 | F:1.5 G:.5 E C | D:2 C -"
 
     val ALL = listOf(
         Song("duck", "Alle meine Entchen", 1, 104, 4.0, 48.0,
@@ -141,6 +145,12 @@ object Songs {
         Song("bridge", "London Bridge", 1, 112, 4.0, 205.0,
             "G:1.5 A:.5 G F | E F G:2 | D E F:2 | E F G:2 | G:1.5 A:.5 G F | E F G:2 | D:2 G:2 | E C:3",
             "Lon- don Bridge is fal- ling down, / fal- ling down, fal- ling down, / Lon- don Bridge is fal- ling down, / my fair la- dy."),
+        Song("bug", "Auf der Mauer, auf der Lauer", 1, 132, 4.0, 85.0,
+            "C C C D | E E E E | D C D E | C:2 C:2 | E E E F | G G G G | F E F G | E:2 E:2 | G G G G | A A A:2 | F F F F | G G G:2 | C C C D | E E E E | D C D E | C:2 C:2",
+            "Auf der Mau- er, auf der Lau- er / sitzt 'ne klei- ne Wan- ze. / Auf der Mau- er, auf der Lau- er / sitzt 'ne klei- ne Wan- ze. / Seht euch nur die Wan- ze an, / wie die Wan- ze tan- zen kann! / Auf der Mau- er, auf der Lau- er / sitzt 'ne klei- ne Wan- ze."),
+        Song("fox", "Fuchs, du hast die Gans gestohlen", 1, 116, 4.0, 20.0,
+            "C D E F | G G G G | A F C' A | G:4 | A F C' A | G:4 | G F F F | F E E E | E D E D | C E G:2 | G F F F | F E E E | E D E D | C:4",
+            "Fuchs, du hast die Gans ge- stoh- len, / gib sie wie- der her, gib sie wie- der her, / sonst wird dich der Jä- ger ho- len / mit dem Schiess- ge- wehr, _ _ / sonst wird dich der Jä- ger ho- len / mit dem Schiess- ge- wehr."),
         Song("bell", "Bruder Jakob", 2, 108, 4.0, 25.0,
             "C D E C | C D E C | E F G:2 | E F G:2 | G:.5 A:.5 G:.5 F:.5 E C | G:.5 A:.5 G:.5 F:.5 E C | C G, C:2 | C G, C:2",
             "Bru- der Ja- kob, Bru- der Ja- kob, / schläfst du noch? Schläfst du noch? / Hörst du nicht die Glo- cken? / Hörst du nicht die Glo- cken? / Ding, dang, dong, ding, dang, dong."),
@@ -153,12 +163,21 @@ object Songs {
         Song("sleigh", "Jingle Bells", 2, 132, 4.0, 355.0,
             "E E E:2 | E E E:2 | E G C:1.5 D:.5 | E:4 | F F F:1.5 F:.5 | F E E E:.5 E:.5 | E D D E | D:2 G:2 | E E E:2 | E E E:2 | E G C:1.5 D:.5 | E:4 | F F F:1.5 F:.5 | F E E E:.5 E:.5 | G G F D | C:4",
             "Jin- gle bells, jin- gle bells, / jin- gle all the way! / Oh, what fun it is to ride / in a one- horse o- pen sleigh, hey! / Jin- gle bells, jin- gle bells, / jin- gle all the way! / Oh, what fun it is to ride / in a one- horse o- pen sleigh!"),
+        Song("donkey", "Der Kuckuck und der Esel", 2, 116, 4.0, 215.0,
+            "G | E G E G | F F - F | D F D F | E:2 - G:.5 F:.5 | E E E E | F F - F:.5 E:.5 | D D D D | E E - C | C D E F | G:1.5 A:.5 G F | E E D D | C:2",
+            "Der Ku- ckuck und der E- sel, / die hat- ten gro- ssen Streit, / wer _ wohl am bes- ten sän- ge, / wer _ wohl am bes- ten sän- ge / zur schö- nen Mai- en- zeit, _ _ / zur schö- nen Mai- en- zeit."),
+        Song("birds", "Alle Vögel sind schon da", 2, 112, 4.0, 190.0,
+            "$BIRDS | G G F F | E G:.5 E:.5 D:2 | G G F F | E G:.5 E:.5 D:2 | $BIRDS",
+            "Al- le Vö- gel sind schon _ da, / al- le Vö- gel, al- le! / Welch ein Sin- gen, Mu- si- _ ziern, / Pfei- fen, Zwit- schern, Ti- ri- _ liern! / Früh- ling will nun ein- mar- _ schiern, / kommt mit Sang und Schal- le."),
         Song("tree", "O Tannenbaum", 3, 92, 3.0, 140.0,
             "$TANNE -:.5 $TANNE -:.5 C':.5 | C':.5 A:.5 D':1.5 C':.5 | C':.5 Bb:.5 Bb:1.5 Bb:.5 | Bb:.5 G:.5 C':1.5 Bb:.5 | Bb:.5 A:.5 A -:.5 $TANNE",
             "$TANNE_TEXT / $TANNE_TEXT / Du grünst nicht nur zur Som- mer- zeit, / nein, auch im Win- ter, wenn es schneit. / $TANNE_TEXT"),
         Song("moon", "Stille Nacht", 3, 96, 3.0, 245.0,
             "G:1.5 A:.5 G | E:3 | G:1.5 A:.5 G | E:3 | D':2 D' | B:3 | C':2 C' | G:3 | A:2 A | C':1.5 B:.5 A | G:1.5 A:.5 G | E:3 | A:2 A | C':1.5 B:.5 A | G:1.5 A:.5 G | E:3 | D':2 D' | F':1.5 D':.5 B | C':3 | E':3 | C':1.5 G:.5 E | G:1.5 F:.5 D | C:3",
             "Stil- _ le Nacht, hei- li- ge Nacht! / Al- les schläft, ein- sam wacht / nur das trau- te, hoch- hei- li- ge Paar. / Hol- der Kna- be im lo- cki- gen Haar, / schlaf in himm- li- scher Ruh, _ / schlaf _ in himm- li- scher Ruh."),
+        Song("cradle", "Guten Abend, gut' Nacht", 3, 84, 3.0, 265.0,
+            "E:.5 E:.5 | G:1.5 E:.5 E | G - E:.5 G:.5 | C' B:1.5 A:.5 | A G D:.5 E:.5 | F D D:.5 E:.5 | F - D:.5 F:.5 | B:.5 A:.5 G B | C' - C:.5 C:.5 | C':2 A:.5 F:.5 | G:2 E:.5 C:.5 | F G A | G:2 C:.5 C:.5 | C':2 A:.5 F:.5 | G:2 E:.5 C:.5 | F E D | C:2",
+            "Gu- ten A- bend, gut' Nacht, / mit _ Ro- sen be- dacht, _ / mit _ Näg- lein be- _ steckt, / schlupf _ un- _ ter die Deck'. / Mor- gen früh, wenn Gott will, / wirst du wie- der ge- weckt, / mor- gen früh, wenn Gott will, / wirst du wie- der ge- weckt."),
         Song("rose", "Für Elise", 3, 116, 3.0, 350.0,
             "$ELISE_TURN E:.5 G#:.5 B:.5 | C':1 -:.5 E:.5 $ELISE_TURN E:.5 C':.5 B:.5 | A:2"),
     )
@@ -195,15 +214,15 @@ class SongRun(val song: Song, val way: Way, private val speed: Float) {
     /** Called when the song itself plays a key (true) or lets it go (false). */
     var onKey: (Note, Boolean) -> Unit = { _, _ -> }
 
-    /** Called on every beat, with its number; negative ones count in. */
+    /** Called on every beat, with its number from the first full bar on; the ones before it are negative. */
     var onBeat: (Int) -> Unit = {}
     var onMissed: (Note) -> Unit = {}
 
     fun tick(seconds: Double) {
         val before = time
         time += seconds * beatsPerSecond
-        val beatNow = kotlin.math.floor(time).toInt()
-        if (kotlin.math.floor(before).toInt() != beatNow) onBeat(beatNow)
+        val beatNow = kotlin.math.floor(time - song.pickup).toInt()
+        if (kotlin.math.floor(before - song.pickup).toInt() != beatNow) onBeat(beatNow)
         when (way) {
             Way.LISTEN -> {
                 for (i in sounding.toList()) {
